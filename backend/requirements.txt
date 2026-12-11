@@ -1,0 +1,5 @@
+Flask>=3,<4
+Flask-Cors>=4,<6
+Pillow>=10,<12
+rembg[cpu]>=2.0.60
+gunicorn>=22,<24
