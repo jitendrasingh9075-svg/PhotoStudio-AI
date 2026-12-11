@@ -1,0 +1,520 @@
+/* =========================
+   PHOTOSTUDIO AI
+   PROFESSIONAL STYLE
+========================= */
+
+* {
+    box-sizing: border-box;
+}
+
+:root {
+    --bg: #0b0f17;
+    --panel: #121a27;
+    --panel-light: #192438;
+    --border: #29364c;
+    --text: #edf2fc;
+    --muted: #9aa8bd;
+    --accent: #8296ff;
+    --accent-dark: #273650;
+    --success: #176d65;
+}
+
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 14px Arial, sans-serif;
+}
+
+/* HEADER */
+
+header {
+    min-height: 68px;
+    background: #111827;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 22px;
+    gap: 12px;
+}
+
+header b {
+    font-size: 23px;
+    letter-spacing: -0.5px;
+}
+
+em {
+    color: var(--accent);
+    font-style: normal;
+}
+
+/* BUTTONS */
+
+button {
+    background: var(--accent-dark);
+    color: white;
+    border: 1px solid #40506c;
+    border-radius: 8px;
+    padding: 10px 13px;
+    cursor: pointer;
+    transition: 0.2s ease;
+    font-size: 13px;
+}
+
+button:hover:not(:disabled) {
+    background: #3b4e70;
+    border-color: var(--accent);
+    transform: translateY(-1px);
+}
+
+button:active:not(:disabled) {
+    transform: scale(0.98);
+}
+
+button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.wide {
+    width: 100%;
+    margin-top: 8px;
+}
+
+.accent {
+    background: var(--success);
+    border-color: #268c80;
+}
+
+.accent:hover:not(:disabled) {
+    background: #21877c;
+}
+
+/* MAIN LAYOUT */
+
+main {
+    display: grid;
+    grid-template-columns: 290px minmax(0, 1fr);
+    min-height: calc(100vh - 68px);
+}
+
+/* SIDEBAR */
+
+aside {
+    background: var(--panel);
+    padding: 18px;
+    overflow-y: auto;
+    border-right: 1px solid var(--border);
+    scrollbar-width: thin;
+    scrollbar-color: #40506c var(--panel);
+}
+
+h3 {
+    font-size: 11px;
+    letter-spacing: 1.3px;
+    color: #91a4c2;
+    border-top: 1px solid var(--border);
+    padding-top: 17px;
+    margin: 19px 0 13px;
+}
+
+/* BUTTON GRID */
+
+.grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+}
+
+.grid button {
+    font-size: 12px;
+    min-height: 40px;
+}
+
+/* LABELS */
+
+label {
+    display: block;
+    font-size: 12px;
+    margin: 14px 0 7px;
+    color: #dce5f5;
+}
+
+output {
+    float: right;
+    color: #9eafff;
+    font-weight: 600;
+}
+
+/* INPUTS */
+
+input[type="range"] {
+    width: 100%;
+    accent-color: var(--accent);
+    cursor: pointer;
+    margin: 7px 0 12px;
+}
+
+input[type="text"],
+input[type="number"],
+select {
+    min-width: 0;
+    width: 100%;
+    padding: 11px;
+    background: #0c111a;
+    border: 1px solid #40506c;
+    border-radius: 8px;
+    color: white;
+    outline: none;
+}
+
+input:focus,
+select:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px #8296ff22;
+}
+
+select {
+    cursor: pointer;
+}
+
+/* CHECKBOX */
+
+.check {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--muted);
+    margin: 13px 0;
+}
+
+.check input {
+    accent-color: var(--accent);
+}
+
+/* EDITOR SECTION */
+
+section {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+}
+
+/* TOOLBAR */
+
+.toolbar {
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    background: #0d121c;
+}
+
+.toolbar span {
+    margin-right: auto;
+    color: var(--muted);
+    font-size: 15px;
+}
+
+/* IMAGE DROP ZONE */
+
+#dropZone {
+    margin: 18px;
+    flex: 1;
+    min-height: 470px;
+
+    border: 1px solid var(--border);
+    border-radius: 14px;
+
+    background:
+        radial-gradient(
+            circle at center,
+            #202b40,
+            #111827
+        );
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    position: relative;
+    overflow: auto;
+
+    padding: 25px;
+    text-align: center;
+}
+
+#dropZone.dragover {
+    border: 2px dashed var(--accent);
+    background: #202c43;
+}
+
+/* EMPTY STATE */
+
+#emptyState p {
+    color: var(--muted);
+    line-height: 1.7;
+}
+
+/* CANVAS WRAPPER */
+
+#canvasWrap {
+    position: relative;
+    display: inline-block;
+    line-height: 0;
+    max-width: 100%;
+
+    border-radius: 5px;
+    overflow: hidden;
+
+    box-shadow: 0 10px 35px #0006;
+
+    /* TRANSPARENT CHECKERBOARD */
+
+    background-color: #ffffff;
+
+    background-image:
+        linear-gradient(45deg, #d5d5d5 25%, transparent 25%),
+        linear-gradient(-45deg, #d5d5d5 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #d5d5d5 75%),
+        linear-gradient(-45deg, transparent 75%, #d5d5d5 75%);
+
+    background-size: 20px 20px;
+
+    background-position:
+        0 0,
+        0 10px,
+        10px -10px,
+        -10px 0;
+}
+
+/* CANVAS */
+
+canvas {
+    display: block;
+
+    max-width: 100%;
+    max-height: calc(100vh - 210px);
+
+    width: auto;
+    height: auto;
+
+    touch-action: none;
+}
+
+/* CROP BOX */
+
+#cropBox {
+    position: absolute;
+
+    border: 2px dashed white;
+
+    outline: 9999px solid #0008;
+
+    pointer-events: none;
+
+    box-shadow: 0 0 8px #0008;
+}
+
+#dropZone.crop-active canvas {
+    cursor: crosshair;
+}
+
+/* BEFORE AFTER LABEL */
+
+#compareLabel {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+
+    background: #000b;
+    color: white;
+
+    padding: 9px 13px;
+    border-radius: 6px;
+
+    font-size: 12px;
+    z-index: 5;
+}
+
+/* FOOTER */
+
+footer {
+    min-height: 42px;
+    padding: 8px 20px;
+
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+
+    color: #8290a7;
+    font-size: 11px;
+
+    border-top: 1px solid var(--border);
+}
+
+footer button {
+    border: 0;
+    background: none;
+    color: #9eafff;
+}
+
+/* TOAST MESSAGE */
+
+#toast {
+    position: fixed;
+    bottom: 25px;
+    left: 50%;
+
+    transform: translate(-50%, 20px);
+
+    opacity: 0;
+    visibility: hidden;
+
+    background: #293b59;
+    color: white;
+
+    padding: 12px 20px;
+    border-radius: 9px;
+
+    box-shadow: 0 5px 25px #0006;
+
+    transition: 0.25s ease;
+
+    z-index: 9999;
+
+    max-width: 90%;
+    text-align: center;
+}
+
+#toast.show {
+    opacity: 1;
+    visibility: visible;
+    transform: translate(-50%, 0);
+}
+
+/* SCROLLBAR */
+
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: #111827;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #40506c;
+    border-radius: 10px;
+}
+
+/* TABLET */
+
+@media (max-width: 900px) {
+
+    main {
+        grid-template-columns: 250px minmax(0, 1fr);
+    }
+
+    aside {
+        padding: 14px;
+    }
+
+    #dropZone {
+        margin: 12px;
+        padding: 15px;
+    }
+
+    .toolbar {
+        padding: 12px;
+    }
+}
+
+/* MOBILE */
+
+@media (max-width: 650px) {
+
+    header {
+        min-height: 60px;
+        padding: 10px 14px;
+    }
+
+    header b {
+        font-size: 19px;
+    }
+
+    main {
+        display: flex;
+        flex-direction: column;
+    }
+
+    section {
+        order: 1;
+        min-height: 450px;
+    }
+
+    aside {
+        order: 2;
+        border-right: 0;
+        border-top: 1px solid var(--border);
+        max-height: none;
+    }
+
+    .toolbar {
+        padding: 10px;
+        gap: 6px;
+    }
+
+    .toolbar button {
+        padding: 9px;
+        font-size: 11px;
+    }
+
+    .toolbar span {
+        width: 100%;
+        margin-bottom: 5px;
+    }
+
+    #dropZone {
+        margin: 10px;
+        min-height: 350px;
+        padding: 12px;
+    }
+
+    canvas {
+        max-height: 55vh;
+    }
+
+    footer {
+        flex-wrap: wrap;
+        padding: 10px;
+    }
+}
+
+/* SMALL MOBILE */
+
+@media (max-width: 380px) {
+
+    header b {
+        font-size: 16px;
+    }
+
+    .grid {
+        gap: 6px;
+    }
+
+    .grid button {
+        font-size: 11px;
+        padding: 9px 5px;
+    }
+
+    #dropZone {
+        min-height: 300px;
+    }
+}

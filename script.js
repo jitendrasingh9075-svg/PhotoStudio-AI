@@ -1,0 +1,1257 @@
+(() => {
+    const $ = id => document.getElementById(id);
+
+    const canvas = $("editorCanvas");
+    const ctx = canvas.getContext("2d");
+
+    const state = {
+        image: null,
+        name: "PhotoStudio",
+        width: 0,
+        height: 0,
+        rotation: 0,
+        flipH: false,
+        flipV: false,
+        brightness: 100,
+        contrast: 100,
+        saturation: 100,
+        blur: 0,
+        filter: "none",
+        history: [],
+        index: -1
+    };
+
+    let toastTimer;
+    let cropping = false;
+    let cropStart = null;
+    let selection = null;
+    let originalPhoto = null;
+
+    // -------------------------
+    // MESSAGE
+    // -------------------------
+
+    function toast(message) {
+        const box = $("toast");
+
+        box.textContent = message;
+        box.classList.add("show");
+
+        clearTimeout(toastTimer);
+
+        toastTimer = setTimeout(() => {
+            box.classList.remove("show");
+        }, 2500);
+    }
+
+    function needImage() {
+        if (!state.image) {
+            toast("Please open a photo first.");
+            return false;
+        }
+
+        return true;
+    }
+
+    // -------------------------
+    // HISTORY
+    // -------------------------
+
+    function snapshot() {
+        return {
+            image: state.image,
+            name: state.name,
+            width: state.width,
+            height: state.height,
+            rotation: state.rotation,
+            flipH: state.flipH,
+            flipV: state.flipV,
+            brightness: state.brightness,
+            contrast: state.contrast,
+            saturation: state.saturation,
+            blur: state.blur,
+            filter: state.filter
+        };
+    }
+
+    function saveHistory() {
+        if (!state.image) return;
+
+        const current = snapshot();
+        const previous = state.history[state.index];
+
+        if (
+            previous &&
+            Object.keys(current).every(key => current[key] === previous[key])
+        ) {
+            return;
+        }
+
+        state.history = state.history.slice(0, state.index + 1);
+
+        state.history.push(current);
+
+        if (state.history.length > 30) {
+            state.history.shift();
+        }
+
+        state.index = state.history.length - 1;
+
+        updateHistoryButtons();
+    }
+
+    function updateHistoryButtons() {
+        $("undoBtn").disabled = state.index <= 0;
+
+        $("redoBtn").disabled =
+            state.index >= state.history.length - 1;
+    }
+
+    function restoreHistory(item) {
+        Object.assign(state, item);
+
+        updateControls();
+        render();
+
+        updateHistoryButtons();
+    }
+
+    $("undoBtn").onclick = () => {
+        if (state.index > 0) {
+            state.index--;
+            restoreHistory(state.history[state.index]);
+        }
+    };
+
+    $("redoBtn").onclick = () => {
+        if (state.index < state.history.length - 1) {
+            state.index++;
+            restoreHistory(state.history[state.index]);
+        }
+    };
+
+    // -------------------------
+    // CONTROLS
+    // -------------------------
+
+    function updateControls() {
+        ["brightness", "contrast", "saturation", "blur"].forEach(key => {
+            $(key).value = state[key];
+
+            $(key + "Val").value =
+                state[key] + (key === "blur" ? "px" : "%");
+        });
+
+        $("resizeWidth").value = state.width || "";
+        $("resizeHeight").value = state.height || "";
+    }
+
+    // -------------------------
+    // RENDER IMAGE
+    // -------------------------
+
+    function render(original = false) {
+        if (!state.image) return;
+
+        const width =
+            state.rotation % 180 === 0
+                ? state.width
+                : state.height;
+
+        const height =
+            state.rotation % 180 === 0
+                ? state.height
+                : state.width;
+
+        canvas.width = width;
+        canvas.height = height;
+
+        ctx.clearRect(0, 0, width, height);
+
+        ctx.save();
+
+        ctx.translate(width / 2, height / 2);
+
+        ctx.rotate(state.rotation * Math.PI / 180);
+
+        ctx.scale(
+            state.flipH ? -1 : 1,
+            state.flipV ? -1 : 1
+        );
+
+        let filter = "";
+
+        if (!original) {
+            filter =
+                `brightness(${state.brightness}%) ` +
+                `contrast(${state.contrast}%) ` +
+                `saturate(${state.saturation}%) ` +
+                `blur(${state.blur}px) ` +
+                (state.filter === "none" ? "" : state.filter);
+        }
+
+        ctx.filter = original ? "none" : filter;
+
+        ctx.drawImage(
+            state.image,
+            -state.width / 2,
+            -state.height / 2,
+            state.width,
+            state.height
+        );
+
+        ctx.restore();
+
+        $("canvasWrap").hidden = false;
+        $("emptyState").hidden = true;
+
+        $("imageInfo").textContent =
+            `${width} × ${height} px`;
+
+        [
+            "downloadBtn",
+            "resetBtn",
+            "compareBtn",
+            "removeBgBtn"
+        ].forEach(id => {
+            $(id).disabled = false;
+        });
+    }
+
+    // -------------------------
+    // OPEN IMAGE
+    // -------------------------
+
+    function openImage(file) {
+        if (!file || !file.type.startsWith("image/")) {
+            toast("Please choose a valid image.");
+            return;
+        }
+
+        if (file.size > 25 * 1024 * 1024) {
+            toast("Image must be below 25 MB.");
+            return;
+        }
+
+        const url = URL.createObjectURL(file);
+        const image = new Image();
+
+        image.onload = () => {
+            state.image = image;
+
+            originalPhoto = {
+                image: image,
+                width: image.naturalWidth,
+                height: image.naturalHeight
+            };
+
+            state.name = file.name.replace(/\.[^.]+$/, "");
+
+            state.width = image.naturalWidth;
+            state.height = image.naturalHeight;
+
+            state.rotation = 0;
+            state.flipH = false;
+            state.flipV = false;
+
+            state.brightness = 100;
+            state.contrast = 100;
+            state.saturation = 100;
+            state.blur = 0;
+            state.filter = "none";
+
+            state.history = [];
+            state.index = -1;
+
+            updateControls();
+            render();
+            saveHistory();
+
+            URL.revokeObjectURL(url);
+
+            toast("Photo loaded successfully.");
+        };
+
+        image.onerror = () => {
+            URL.revokeObjectURL(url);
+            toast("Could not open this image.");
+        };
+
+        image.src = url;
+    }
+
+    $("openImageBtn").onclick =
+    $("emptyOpenBtn").onclick = () => {
+        $("fileInput").click();
+    };
+
+    $("fileInput").onchange = event => {
+        if (event.target.files[0]) {
+            openImage(event.target.files[0]);
+        }
+
+        event.target.value = "";
+    };
+
+    // -------------------------
+    // BRIGHTNESS / CONTRAST
+    // -------------------------
+
+    ["brightness", "contrast", "saturation", "blur"].forEach(key => {
+        $(key).oninput = () => {
+            if (!needImage()) return;
+
+            state[key] = Number($(key).value);
+
+            updateControls();
+            render();
+        };
+
+        $(key).onchange = saveHistory;
+    });
+
+    // -------------------------
+    // FILTERS
+    // -------------------------
+
+    document.querySelectorAll("[data-filter]").forEach(button => {
+        button.onclick = () => {
+            if (!needImage()) return;
+
+            state.filter = button.dataset.filter;
+
+            render();
+            saveHistory();
+        };
+    });
+
+    // -------------------------
+    // ROTATE AND FLIP
+    // -------------------------
+
+    function change(key, value) {
+        if (!needImage()) return;
+
+        state[key] = value;
+
+        render();
+        saveHistory();
+    }
+
+    $("rotateLeft").onclick = () => {
+        change("rotation", (state.rotation + 270) % 360);
+    };
+
+    $("rotateRight").onclick = () => {
+        change("rotation", (state.rotation + 90) % 360);
+    };
+
+    $("flipH").onclick = () => {
+        change("flipH", !state.flipH);
+    };
+
+    $("flipV").onclick = () => {
+        change("flipV", !state.flipV);
+    };
+
+    // -------------------------
+    // RESIZE
+    // -------------------------
+
+    const widthInput = $("resizeWidth");
+    const heightInput = $("resizeHeight");
+    const ratioCheckbox = $("keepRatio");
+
+    let lastEditedDimension = "width";
+
+    function updateResizeHeight() {
+        lastEditedDimension = "width";
+
+        if (!state.image || !ratioCheckbox.checked) return;
+
+        const width = Number(widthInput.value);
+
+        if (width > 0) {
+            heightInput.value = Math.round(
+                width * state.height / state.width
+            );
+        }
+    }
+
+    function updateResizeWidth() {
+        lastEditedDimension = "height";
+
+        if (!state.image || !ratioCheckbox.checked) return;
+
+        const height = Number(heightInput.value);
+
+        if (height > 0) {
+            widthInput.value = Math.round(
+                height * state.width / state.height
+            );
+        }
+    }
+
+    widthInput.addEventListener("input", updateResizeHeight);
+    heightInput.addEventListener("input", updateResizeWidth);
+
+    $("applyResize").onclick = () => {
+        if (!needImage()) return;
+
+        let width = Number(widthInput.value);
+        let height = Number(heightInput.value);
+
+        if (
+            !Number.isInteger(width) ||
+            !Number.isInteger(height) ||
+            width < 1 ||
+            height < 1
+        ) {
+            toast("Enter valid width and height.");
+            return;
+        }
+
+        if (ratioCheckbox.checked) {
+            if (lastEditedDimension === "width") {
+                height = Math.round(
+                    width * state.height / state.width
+                );
+            } else {
+                width = Math.round(
+                    height * state.width / state.height
+                );
+            }
+        }
+
+        if (width > 6000 || height > 6000) {
+            toast("Maximum size is 6000 × 6000.");
+            return;
+        }
+
+        state.width = width;
+        state.height = height;
+
+        updateControls();
+        render();
+        saveHistory();
+
+        toast(`Resize applied: ${width} × ${height}`);
+    };
+        // -------------------------
+    // CROP TOOL
+    // -------------------------
+
+    function getEffectiveCropRatio() {
+        const output = $("cropOutputSize").value;
+
+        if (output && output !== "original") {
+            const dimensions = output.split("x").map(Number);
+            return dimensions[0] / dimensions[1];
+        }
+
+        const selectedRatio = $("cropRatio").value;
+
+        return selectedRatio === "free"
+            ? null
+            : Number(selectedRatio);
+    }
+
+    // START CROP
+
+    $("startCrop").onclick = () => {
+        if (!needImage()) return;
+
+        cropping = true;
+        cropStart = null;
+        selection = null;
+
+        $("cropBox").hidden = true;
+        $("applyCrop").disabled = true;
+        $("cancelCrop").disabled = false;
+
+        $("dropZone").classList.add("crop-active");
+
+        toast("Drag on the photo to select crop area.");
+    };
+
+    // GET MOUSE POSITION
+
+    function getPoint(event) {
+        const rect = canvas.getBoundingClientRect();
+
+        return {
+            x: Math.max(
+                0,
+                Math.min(rect.width, event.clientX - rect.left)
+            ),
+
+            y: Math.max(
+                0,
+                Math.min(rect.height, event.clientY - rect.top)
+            )
+        };
+    }
+
+    // DRAW CROP BOX
+
+    function drawCropBox(startPoint, endPoint) {
+        const rect = canvas.getBoundingClientRect();
+
+        let width = Math.abs(endPoint.x - startPoint.x);
+        let height = Math.abs(endPoint.y - startPoint.y);
+
+        const ratio = getEffectiveCropRatio();
+
+        if (ratio && width > 0 && height > 0) {
+            if (width / height > ratio) {
+                width = height * ratio;
+            } else {
+                height = width / ratio;
+            }
+        }
+
+        width = Math.min(width, rect.width);
+        height = Math.min(height, rect.height);
+
+        let left = endPoint.x >= startPoint.x
+            ? startPoint.x
+            : startPoint.x - width;
+
+        let top = endPoint.y >= startPoint.y
+            ? startPoint.y
+            : startPoint.y - height;
+
+        left = Math.max(
+            0,
+            Math.min(left, rect.width - width)
+        );
+
+        top = Math.max(
+            0,
+            Math.min(top, rect.height - height)
+        );
+
+        const box = $("cropBox");
+
+        box.hidden = false;
+
+        box.style.left = left + "px";
+        box.style.top = top + "px";
+        box.style.width = width + "px";
+        box.style.height = height + "px";
+
+        selection = {
+            left,
+            top,
+            width,
+            height,
+            rect
+        };
+    }
+
+    // MOUSE EVENTS
+
+    canvas.addEventListener("pointerdown", event => {
+        if (!cropping) return;
+
+        event.preventDefault();
+
+        cropStart = getPoint(event);
+
+        canvas.setPointerCapture(event.pointerId);
+
+        drawCropBox(cropStart, cropStart);
+    });
+
+    canvas.addEventListener("pointermove", event => {
+        if (!cropping || !cropStart) return;
+
+        drawCropBox(cropStart, getPoint(event));
+    });
+
+    canvas.addEventListener("pointerup", event => {
+        if (!cropping || !cropStart) return;
+
+        drawCropBox(cropStart, getPoint(event));
+
+        cropStart = null;
+
+        if (
+            selection &&
+            selection.width > 5 &&
+            selection.height > 5
+        ) {
+            $("applyCrop").disabled = false;
+
+            toast("Crop area selected. Click Apply selected crop.");
+        } else {
+            selection = null;
+
+            $("cropBox").hidden = true;
+            $("applyCrop").disabled = true;
+
+            toast("Select a larger crop area.");
+        }
+    });
+
+    canvas.addEventListener("pointercancel", () => {
+        cropStart = null;
+    });
+
+    // CANCEL CROP
+
+    function cancelCrop() {
+        cropping = false;
+        cropStart = null;
+        selection = null;
+
+        $("cropBox").hidden = true;
+
+        $("applyCrop").disabled = true;
+        $("cancelCrop").disabled = true;
+
+        $("dropZone").classList.remove("crop-active");
+    }
+
+    $("cancelCrop").onclick = cancelCrop;
+
+    // APPLY CROP + RESIZE
+
+    $("applyCrop").onclick = () => {
+        if (!needImage() || !selection) {
+            toast("Select a crop area first.");
+            return;
+        }
+
+        const rect = selection.rect;
+
+        const scaleX = canvas.width / rect.width;
+        const scaleY = canvas.height / rect.height;
+
+        const sx = Math.max(
+            0,
+            Math.round(selection.left * scaleX)
+        );
+
+        const sy = Math.max(
+            0,
+            Math.round(selection.top * scaleY)
+        );
+
+        const sw = Math.min(
+            canvas.width - sx,
+            Math.max(
+                1,
+                Math.round(selection.width * scaleX)
+            )
+        );
+
+        const sh = Math.min(
+            canvas.height - sy,
+            Math.max(
+                1,
+                Math.round(selection.height * scaleY)
+            )
+        );
+
+        // OUTPUT SIZE
+
+        let outputWidth = sw;
+        let outputHeight = sh;
+
+        const output = $("cropOutputSize").value;
+
+        if (output && output !== "original") {
+            const dimensions = output.split("x").map(Number);
+
+            outputWidth = dimensions[0];
+            outputHeight = dimensions[1];
+        }
+
+        if (
+            !outputWidth ||
+            !outputHeight ||
+            outputWidth > 6000 ||
+            outputHeight > 6000
+        ) {
+            toast("Invalid output size.");
+            return;
+        }
+
+        // CREATE NEW IMAGE
+
+        const cropCanvas = document.createElement("canvas");
+
+        cropCanvas.width = outputWidth;
+        cropCanvas.height = outputHeight;
+
+        const cropContext = cropCanvas.getContext("2d");
+
+        cropContext.imageSmoothingEnabled = true;
+        cropContext.imageSmoothingQuality = "high";
+
+        cropContext.drawImage(
+            canvas,
+            sx,
+            sy,
+            sw,
+            sh,
+            0,
+            0,
+            outputWidth,
+            outputHeight
+        );
+
+        const image = new Image();
+
+        image.onload = () => {
+            saveHistory();
+
+            state.image = image;
+
+            state.width = outputWidth;
+            state.height = outputHeight;
+
+            state.rotation = 0;
+
+            state.flipH = false;
+            state.flipV = false;
+
+            state.brightness = 100;
+            state.contrast = 100;
+            state.saturation = 100;
+
+            state.blur = 0;
+            state.filter = "none";
+
+            cancelCrop();
+
+            updateControls();
+            render();
+            saveHistory();
+
+            toast(
+                `Crop and Resize applied: ${outputWidth} × ${outputHeight}`
+            );
+        };
+
+        image.onerror = () => {
+            toast("Could not create cropped image.");
+        };
+
+        image.src = cropCanvas.toDataURL("image/png");
+    };
+
+    // -------------------------
+    // AUTOMATIC OUTPUT RESIZE
+    // -------------------------
+
+    $("cropOutputSize").addEventListener("change", () => {
+        if (!needImage()) return;
+
+        const output = $("cropOutputSize").value;
+
+        // RESTORE ORIGINAL PHOTO
+
+        if (output === "original") {
+            if (!originalPhoto) {
+                toast("Original photo not available.");
+                return;
+            }
+
+            saveHistory();
+
+            state.image = originalPhoto.image;
+            state.width = originalPhoto.width;
+            state.height = originalPhoto.height;
+
+            state.rotation = 0;
+            state.flipH = false;
+            state.flipV = false;
+
+            state.brightness = 100;
+            state.contrast = 100;
+            state.saturation = 100;
+            state.blur = 0;
+            state.filter = "none";
+
+            cancelCrop();
+
+            updateControls();
+            render();
+            saveHistory();
+
+            toast(
+                `Original size restored: ${originalPhoto.width} × ${originalPhoto.height}`
+            );
+
+            return;
+        }
+
+        const [targetWidth, targetHeight] =
+            output.split("x").map(Number);
+
+        const mode = $("resizeMode").value;
+
+        if (
+            targetWidth < 1 ||
+            targetHeight < 1 ||
+            targetWidth > 6000 ||
+            targetHeight > 6000
+        ) {
+            toast("Invalid output size.");
+            return;
+        }
+
+        const sourceWidth = canvas.width;
+        const sourceHeight = canvas.height;
+
+        const outputCanvas = document.createElement("canvas");
+
+        outputCanvas.width = targetWidth;
+        outputCanvas.height = targetHeight;
+
+        const outputCtx = outputCanvas.getContext("2d");
+
+        outputCtx.imageSmoothingEnabled = true;
+        outputCtx.imageSmoothingQuality = "high";
+
+        if (mode === "center") {
+
+            // AUTO CENTER CROP
+
+            const targetRatio = targetWidth / targetHeight;
+            const sourceRatio = sourceWidth / sourceHeight;
+
+            let sx = 0;
+            let sy = 0;
+            let sw = sourceWidth;
+            let sh = sourceHeight;
+
+            if (sourceRatio > targetRatio) {
+                sw = sourceHeight * targetRatio;
+                sx = (sourceWidth - sw) / 2;
+            } else {
+                sh = sourceWidth / targetRatio;
+                sy = (sourceHeight - sh) / 2;
+            }
+
+            outputCtx.drawImage(
+                canvas,
+                sx, sy, sw, sh,
+                0, 0, targetWidth, targetHeight
+            );
+
+        } else {
+
+            // FIT FULL PHOTO
+
+            const scale = Math.min(
+                targetWidth / sourceWidth,
+                targetHeight / sourceHeight
+            );
+
+            const drawWidth = sourceWidth * scale;
+            const drawHeight = sourceHeight * scale;
+
+            const x = (targetWidth - drawWidth) / 2;
+            const y = (targetHeight - drawHeight) / 2;
+
+            outputCtx.drawImage(
+                canvas,
+                0, 0, sourceWidth, sourceHeight,
+                x, y, drawWidth, drawHeight
+            );
+        }
+
+        const image = new Image();
+
+        image.onload = () => {
+            saveHistory();
+
+            state.image = image;
+
+            state.width = targetWidth;
+            state.height = targetHeight;
+
+            state.rotation = 0;
+            state.flipH = false;
+            state.flipV = false;
+
+            state.brightness = 100;
+            state.contrast = 100;
+            state.saturation = 100;
+            state.blur = 0;
+            state.filter = "none";
+
+            cancelCrop();
+
+            updateControls();
+            render();
+            saveHistory();
+
+            toast(
+                `Automatic resize successful: ${targetWidth} × ${targetHeight}`
+            );
+        };
+
+        image.src = outputCanvas.toDataURL("image/png");
+    });
+        // -------------------------
+    // BASIC ENHANCE
+    // -------------------------
+
+    $("enhanceBtn").onclick = () => {
+        if (!needImage()) return;
+
+        state.brightness = 104;
+        state.contrast = 114;
+        state.saturation = 108;
+        state.blur = 0;
+        state.filter = "none";
+
+        updateControls();
+        render();
+        saveHistory();
+
+        toast("Basic enhancement applied. Not AI.");
+    };
+
+    // -------------------------
+    // AI BACKGROUND REMOVAL
+    // -------------------------
+
+    $("removeBgBtn").onclick = async () => {
+        if (!needImage()) return;
+
+        const button = $("removeBgBtn");
+        const oldText = button.textContent;
+
+        button.disabled = true;
+        button.textContent = "Removing background...";
+
+        try {
+            const blob = await new Promise(resolve => {
+                canvas.toBlob(resolve, "image/png");
+            });
+
+            if (!blob) {
+                throw new Error("Could not prepare image.");
+            }
+
+            const form = new FormData();
+
+            form.append(
+                "image",
+                blob,
+                (state.name || "photo") + ".png"
+            );
+
+            const response = await fetch(
+                "http://127.0.0.1:5000/api/remove-background",
+                {
+                    method: "POST",
+                    body: form
+                }
+            );
+
+            if (!response.ok) {
+                let message = "Background removal failed.";
+
+                try {
+                    const data = await response.json();
+
+                    if (data.error) {
+                        message = data.error;
+                    }
+                } catch (_) {}
+
+                throw new Error(message);
+            }
+
+            const resultBlob = await response.blob();
+
+            const url = URL.createObjectURL(resultBlob);
+
+            const image = new Image();
+
+            image.onload = () => {
+                saveHistory();
+
+                state.image = image;
+                state.width = image.naturalWidth;
+                state.height = image.naturalHeight;
+
+                state.rotation = 0;
+                state.flipH = false;
+                state.flipV = false;
+
+                state.brightness = 100;
+                state.contrast = 100;
+                state.saturation = 100;
+                state.blur = 0;
+                state.filter = "none";
+
+                updateControls();
+                render();
+                saveHistory();
+
+                URL.revokeObjectURL(url);
+
+                button.disabled = false;
+                button.textContent = oldText;
+
+                toast("Background removed successfully!");
+            };
+
+            image.onerror = () => {
+                URL.revokeObjectURL(url);
+
+                button.disabled = false;
+                button.textContent = oldText;
+
+                toast("Could not open processed image.");
+            };
+
+            image.src = url;
+
+        } catch (error) {
+            button.disabled = false;
+            button.textContent = oldText;
+
+            toast(
+                error.message ||
+                "Could not connect to Python backend."
+            );
+        }
+    };
+        // -------------------------
+    // RESET
+    // -------------------------
+
+    $("resetBtn").onclick = () => {
+        if (!needImage()) return;
+
+        if (originalPhoto) {
+            state.image = originalPhoto.image;
+            state.width = originalPhoto.width;
+            state.height = originalPhoto.height;
+        }
+
+        state.rotation = 0;
+        state.flipH = false;
+        state.flipV = false;
+
+        state.brightness = 100;
+        state.contrast = 100;
+        state.saturation = 100;
+        state.blur = 0;
+        state.filter = "none";
+
+        cancelCrop();
+
+        updateControls();
+        render();
+        saveHistory();
+
+        toast("Photo reset successfully.");
+    };
+
+    // -------------------------
+    // BEFORE / AFTER
+    // -------------------------
+
+    $("compareBtn").onclick = () => {
+        if (!needImage()) return;
+
+        const button = $("compareBtn");
+
+        if (button.dataset.before === "1") {
+            render();
+
+            button.dataset.before = "0";
+            button.textContent = "Before / After";
+
+            $("compareLabel").hidden = true;
+
+        } else {
+            render(true);
+
+            button.dataset.before = "1";
+            button.textContent = "Show edited";
+
+            $("compareLabel").hidden = false;
+        }
+    };
+
+    // -------------------------
+    // ADVANCED DOWNLOAD / EXPORT
+    // -------------------------
+
+    $("downloadBtn").onclick = () => {
+        if (!needImage()) return;
+
+        const width =
+            state.rotation % 180 === 0
+                ? state.width
+                : state.height;
+
+        const height =
+            state.rotation % 180 === 0
+                ? state.height
+                : state.width;
+
+        const output = document.createElement("canvas");
+
+        output.width = width;
+        output.height = height;
+
+        const outputCtx = output.getContext("2d");
+
+        const format = $("exportFormat").value;
+        const quality = Number($("exportQuality").value) / 100;
+
+        let fileName = $("exportFileName").value.trim();
+
+        if (!fileName) {
+            fileName = "PhotoStudio-edited";
+        }
+
+        // WHITE BACKGROUND FOR JPG
+
+        if (format === "jpeg") {
+            outputCtx.fillStyle = "#ffffff";
+            outputCtx.fillRect(0, 0, width, height);
+        }
+
+        outputCtx.save();
+
+        outputCtx.translate(width / 2, height / 2);
+
+        outputCtx.rotate(state.rotation * Math.PI / 180);
+
+        outputCtx.scale(
+            state.flipH ? -1 : 1,
+            state.flipV ? -1 : 1
+        );
+
+        outputCtx.filter =
+            `brightness(${state.brightness}%) ` +
+            `contrast(${state.contrast}%) ` +
+            `saturate(${state.saturation}%) ` +
+            `blur(${state.blur}px) ` +
+            (state.filter === "none" ? "" : state.filter);
+
+        outputCtx.drawImage(
+            state.image,
+            -state.width / 2,
+            -state.height / 2,
+            state.width,
+            state.height
+        );
+
+        outputCtx.restore();
+
+        const mimeType =
+            format === "jpeg" ? "image/jpeg" : "image/png";
+
+        const extension =
+            format === "jpeg" ? "jpg" : "png";
+
+        output.toBlob(blob => {
+            if (!blob) {
+                toast("Export failed. Please try again.");
+                return;
+            }
+
+            const url = URL.createObjectURL(blob);
+
+            const link = document.createElement("a");
+
+            link.download = fileName + "." + extension;
+            link.href = url;
+
+            link.click();
+
+            setTimeout(() => {
+                URL.revokeObjectURL(url);
+            }, 1000);
+
+            toast("Photo exported successfully!");
+
+        }, mimeType, quality);
+    };
+
+    // -------------------------
+    // DRAG AND DROP
+    // -------------------------
+
+    const dropZone = $("dropZone");
+
+    ["dragover", "dragenter"].forEach(eventName => {
+        dropZone.addEventListener(eventName, event => {
+            event.preventDefault();
+
+            dropZone.classList.add("dragover");
+        });
+    });
+
+    ["dragleave", "drop"].forEach(eventName => {
+        dropZone.addEventListener(eventName, event => {
+            event.preventDefault();
+
+            dropZone.classList.remove("dragover");
+        });
+    });
+
+    dropZone.addEventListener("drop", event => {
+        openImage(event.dataTransfer.files[0]);
+    });
+
+    // -------------------------
+    // KEYBOARD SHORTCUTS
+    // -------------------------
+
+    document.addEventListener("keydown", event => {
+        const target = event.target;
+
+        if (
+            target &&
+            ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName)
+        ) {
+            return;
+        }
+
+        if (
+            (event.ctrlKey || event.metaKey) &&
+            event.key.toLowerCase() === "z"
+        ) {
+            event.preventDefault();
+            $("undoBtn").click();
+        }
+
+        if (
+            (event.ctrlKey || event.metaKey) &&
+            event.key.toLowerCase() === "y"
+        ) {
+            event.preventDefault();
+            $("redoBtn").click();
+        }
+    });
+
+    // -------------------------
+    // EXPORT QUALITY
+    // -------------------------
+
+    $("exportQuality").addEventListener("input", () => {
+        $("exportQualityVal").textContent =
+            $("exportQuality").value + "%";
+    });
+
+    // -------------------------
+    // INITIALIZE
+    // -------------------------
+
+    updateHistoryButtons();
+
+})();

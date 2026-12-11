@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PhotoStudio AI</title>
+<link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<header>
+<b>✦ PhotoStudio <em>AI</em></b>
+<button id="openImageBtn">＋ Open photo</button>
+<input id="fileInput" type="file" accept="image/*" hidden>
+</header>
+
+<main>
+
+<aside>
+
+<h3>IMAGE TOOLS</h3>
+<div class="grid">
+<button id="rotateLeft">↶ Rotate left</button>
+<button id="rotateRight">↷ Rotate right</button>
+<button id="flipH">⇋ Flip H</button>
+<button id="flipV">⇵ Flip V</button>
+</div>
+
+<h3>ADJUSTMENTS</h3>
+
+<label>Brightness <output id="brightnessVal">100%</output></label>
+<input id="brightness" type="range" min="0" max="200" value="100">
+
+<label>Contrast <output id="contrastVal">100%</output></label>
+<input id="contrast" type="range" min="0" max="200" value="100">
+
+<label>Saturation <output id="saturationVal">100%</output></label>
+<input id="saturation" type="range" min="0" max="200" value="100">
+
+<label>Soft blur <output id="blurVal">0px</output></label>
+<input id="blur" type="range" min="0" max="8" value="0">
+
+<h3>FILTERS</h3>
+
+<div class="grid">
+<button data-filter="none">Original</button>
+<button data-filter="grayscale(1)">B&W</button>
+<button data-filter="sepia(.75)">Sepia</button>
+<button data-filter="contrast(1.2) saturate(1.2)">Vivid</button>
+<button data-filter="saturate(.65) brightness(1.08)">Soft</button>
+<button data-filter="hue-rotate(25deg)">Warm</button>
+</div>
+
+<h3>RESIZE & CROP</h3>
+
+<div class="grid">
+<input id="resizeWidth" type="number" placeholder="Width">
+<input id="resizeHeight" type="number" placeholder="Height">
+</div>
+
+<label class="check">
+<input id="keepRatio" type="checkbox" checked>
+Keep aspect ratio
+</label>
+
+<button id="applyResize" class="wide">Apply resize</button>
+
+<label>Crop Ratio</label>
+<select id="cropRatio">
+<option value="free">Free crop</option>
+<option value="1">Square 1:1</option>
+<option value=".8">Portrait 4:5</option>
+<option value=".666667">Portrait 2:3</option>
+<option value="1.777778">Landscape 16:9</option>
+</select>
+
+<label>OUTPUT SIZE</label>
+<select id="cropOutputSize">
+<option value="original">Original Crop Size</option>
+<option value="1080x1080">1080 × 1080 (Square)</option>
+<option value="1080x1350">1080 × 1350 (Instagram Portrait)</option>
+<option value="1080x1620">1080 × 1620 (2:3 Portrait)</option>
+<option value="1920x1080">1920 × 1080 (Landscape)</option>
+<option value="1080x1920">1080 × 1920 (Story / Reels)</option>
+</select>
+<label>RESIZE MODE</label>
+
+<select id="resizeMode">
+    <option value="center">Auto Center Crop</option>
+    <option value="fit">Fit Full Photo</option>
+</select>
+<button id="startCrop" class="wide">✂ Select crop area</button>
+
+<button id="applyCrop" class="wide accent" disabled>
+Apply selected crop
+</button>
+
+<button id="cancelCrop" class="wide" disabled>
+Cancel crop
+</button>
+<h3>EXPORT SETTINGS</h3>
+
+<label>FILE NAME</label>
+<input
+    id="exportFileName"
+    type="text"
+    placeholder="Enter file name"
+    value="PhotoStudio-edited"
+    style="width:100%;padding:10px;background:#0c111a;color:white;border:1px solid #40506c;border-radius:7px;"
+>
+
+<label>IMAGE FORMAT</label>
+<select id="exportFormat">
+    <option value="png">PNG (High Quality)</option>
+    <option value="jpeg">JPG (Compressed)</option>
+</select>
+
+<label>
+    IMAGE QUALITY
+    <output id="exportQualityVal">90%</output>
+</label>
+
+<input
+    id="exportQuality"
+    type="range"
+    min="50"
+    max="100"
+    value="90"
+>
+
+<p style="font-size:11px;color:#8290a7;">
+    PNG ignores the quality setting. JPG uses the selected quality.
+</p>
+<h3>CLEAN PHOTO</h3>
+
+<button id="enhanceBtn" class="wide accent">
+✧ Clean / Enhance
+</button>
+
+<button id="removeBgBtn" class="wide">
+✂ Remove Background (AI)
+</button>
+
+</aside>
+
+<section>
+
+<div class="toolbar">
+<span id="imageInfo">No image selected</span>
+<button id="undoBtn" disabled>Undo</button>
+<button id="redoBtn" disabled>Redo</button>
+<button id="compareBtn" disabled>Before / After</button>
+<button id="downloadBtn" disabled>↓ Download</button>
+</div>
+
+<div id="dropZone">
+
+<div id="emptyState">
+<h2>Your photo editing studio</h2>
+<p>Choose a photo or drag it here.</p>
+<button id="emptyOpenBtn">Choose photo</button>
+</div>
+
+<div id="canvasWrap" hidden>
+<canvas id="editorCanvas"></canvas>
+<div id="cropBox" hidden></div>
+</div>
+
+<span id="compareLabel" hidden>Original preview</span>
+
+</div>
+
+<footer>
+<span>Photos stay in your browser. AI background removal needs the local Python server.</span>
+<button id="resetBtn" disabled>Reset all</button>
+</footer>
+
+</section>
+</main>
+
+<div id="toast"></div>
+
+<script src="script.js"></script>
+
+</body>
+</html>
