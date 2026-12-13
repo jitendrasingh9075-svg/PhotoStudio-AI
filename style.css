@@ -564,3 +564,12 @@ footer button {
         font-size: 12px;
     }
 }
+/* FORCE FILTER HOVER EFFECT */
+
+.grid button:hover {
+    background: #5368b8 !important;
+    border: 1px solid #91a4ff !important;
+    color: white !important;
+    transform: translateY(-3px) !important;
+    box-shadow: 0 5px 15px #8296ff55 !important;
+}
