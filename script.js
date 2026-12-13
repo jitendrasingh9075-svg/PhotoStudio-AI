@@ -415,6 +415,59 @@ function drawBackground(context, width, height) {
             toast(button.textContent.trim() + " filter applied.");
         });
     });
+    // =========================
+// BACKGROUND STUDIO EVENTS
+// =========================
+
+// PRESET BACKGROUND COLORS
+
+document.querySelectorAll("[data-bg-color]").forEach(button => {
+
+    button.addEventListener("click", () => {
+
+        if (!needImage()) return;
+
+        state.backgroundColor = button.dataset.bgColor;
+        state.backgroundImage = null;
+
+        render();
+        saveHistory();
+
+        toast("Background color applied.");
+    });
+
+});
+
+
+// CUSTOM COLOR
+
+$("customBgColor").addEventListener("input", event => {
+
+    if (!needImage()) return;
+
+    state.backgroundColor = event.target.value;
+    state.backgroundImage = null;
+
+    render();
+});
+
+$("customBgColor").addEventListener("change", saveHistory);
+
+
+// RESET BACKGROUND
+
+$("resetBackground").addEventListener("click", () => {
+
+    if (!needImage()) return;
+
+    state.backgroundColor = null;
+    state.backgroundImage = null;
+
+    render();
+    saveHistory();
+
+    toast("Background reset successfully.");
+});
         // -------------------------
     // ROTATE AND FLIP
     // -------------------------
