@@ -311,21 +311,71 @@
     });
 
     // -------------------------
-    // FILTERS
+    // ADVANCED PHOTO FILTERS
     // -------------------------
 
+    const filterPresets = [
+        { name: "Original", value: "none" },
+        { name: "Grayscale", value: "grayscale(1)" },
+        { name: "Black & White", value: "grayscale(1) contrast(1.35)" },
+        { name: "Sepia", value: "sepia(0.85)" },
+        { name: "Vintage", value: "sepia(0.4) contrast(1.1) saturate(0.85)" },
+        { name: "Retro", value: "sepia(0.3) saturate(1.5) contrast(1.1)" },
+        { name: "Cinematic", value: "contrast(1.3) saturate(0.85)" },
+        { name: "Warm Glow", value: "sepia(0.2) saturate(1.3) brightness(1.08)" },
+        { name: "Cool Tone", value: "hue-rotate(15deg) saturate(0.9)" },
+        { name: "Vivid", value: "saturate(1.7) contrast(1.1)" },
+        { name: "Dramatic", value: "contrast(1.5) saturate(1.1)" },
+        { name: "Golden", value: "sepia(0.3) saturate(1.5) brightness(1.08)" },
+        { name: "Emerald", value: "hue-rotate(90deg) saturate(1.3)" },
+        { name: "Soft", value: "brightness(1.08) contrast(0.9) saturate(0.9)" },
+        { name: "Matte", value: "contrast(0.85) brightness(1.08) saturate(0.85)" },
+        { name: "Fade", value: "contrast(0.8) brightness(1.1) saturate(0.8)" },
+        { name: "Noir", value: "grayscale(1) contrast(1.6)" },
+        { name: "Pastel", value: "saturate(0.7) brightness(1.15) contrast(0.9)" },
+        { name: "Ocean", value: "hue-rotate(180deg) saturate(1.2)" },
+        { name: "Autumn", value: "sepia(0.25) saturate(1.4) hue-rotate(-10deg)" }
+    ];
+
+    const existingFilterButtons = Array.from(
+        document.querySelectorAll("[data-filter]")
+    );
+
+    const filterContainer = existingFilterButtons.length
+        ? existingFilterButtons[0].parentElement
+        : null;
+
+    if (filterContainer) {
+        const existingValues = new Set(
+            existingFilterButtons.map(button => button.dataset.filter)
+        );
+
+        filterPresets.forEach(filter => {
+            if (existingValues.has(filter.value)) return;
+
+            const button = document.createElement("button");
+            button.type = "button";
+            button.className = existingFilterButtons[0].className;
+            button.textContent = filter.name;
+            button.dataset.filter = filter.value;
+
+            filterContainer.appendChild(button);
+        });
+    }
+
     document.querySelectorAll("[data-filter]").forEach(button => {
-        button.onclick = () => {
+        button.addEventListener("click", () => {
             if (!needImage()) return;
 
             state.filter = button.dataset.filter;
 
             render();
             saveHistory();
-        };
-    });
 
-    // -------------------------
+            toast(button.textContent.trim() + " filter applied.");
+        });
+    });
+        // -------------------------
     // ROTATE AND FLIP
     // -------------------------
 
@@ -1025,7 +1075,8 @@
             );
         }
     };
-        // -------------------------
+
+    // -------------------------
     // RESET
     // -------------------------
 
