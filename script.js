@@ -17,7 +17,11 @@
         saturation: 100,
         blur: 0,
         filter: "none",
-        history: [],
+
+backgroundColor: null,
+backgroundImage: null,
+
+history: [],
         index: -1
     };
 
@@ -70,7 +74,9 @@
             contrast: state.contrast,
             saturation: state.saturation,
             blur: state.blur,
-            filter: state.filter
+            filter: state.filter,
+backgroundColor: state.backgroundColor,
+backgroundImage: state.backgroundImage
         };
     }
 
@@ -145,7 +151,41 @@
         $("resizeWidth").value = state.width || "";
         $("resizeHeight").value = state.height || "";
     }
+// -------------------------
+// BACKGROUND STUDIO
+// -------------------------
 
+function drawBackground(context, width, height) {
+
+    if (state.backgroundColor) {
+        context.fillStyle = state.backgroundColor;
+        context.fillRect(0, 0, width, height);
+    }
+
+    else if (state.backgroundImage) {
+
+        const image = state.backgroundImage;
+
+        const scale = Math.max(
+            width / image.width,
+            height / image.height
+        );
+
+        const drawWidth = image.width * scale;
+        const drawHeight = image.height * scale;
+
+        const x = (width - drawWidth) / 2;
+        const y = (height - drawHeight) / 2;
+
+        context.drawImage(
+            image,
+            x,
+            y,
+            drawWidth,
+            drawHeight
+        );
+    }
+}
     // -------------------------
     // RENDER IMAGE
     // -------------------------

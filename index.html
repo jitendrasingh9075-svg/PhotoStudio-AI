@@ -176,7 +176,71 @@ Cancel crop
 <button id="removeBgBtn" class="wide">
 ✂ Remove Background (AI)
 </button>
+<!-- BACKGROUND STUDIO -->
 
+<h3>BACKGROUND STUDIO</h3>
+
+<div class="background-studio">
+
+    <label>Choose Background Color</label>
+
+    <div class="grid">
+
+        <button type="button" data-bg-color="#ffffff">
+            White
+        </button>
+
+        <button type="button" data-bg-color="#000000">
+            Black
+        </button>
+
+        <button type="button" data-bg-color="#2563eb">
+            Blue
+        </button>
+
+        <button type="button" data-bg-color="#16a34a">
+            Green
+        </button>
+
+        <button type="button" data-bg-color="#dc2626">
+            Red
+        </button>
+
+        <button type="button" data-bg-color="#facc15">
+            Yellow
+        </button>
+
+    </div>
+
+    <label for="customBgColor">
+        Custom Background Color
+    </label>
+
+    <input
+        type="color"
+        id="customBgColor"
+        value="#ffffff"
+    >
+
+    <label for="backgroundImageInput">
+        Upload Background Image
+    </label>
+
+    <input
+        type="file"
+        id="backgroundImageInput"
+        accept="image/*"
+    >
+
+    <button
+        type="button"
+        id="resetBackground"
+        class="wide"
+    >
+        Reset Background
+    </button>
+
+</div>
 </aside>
 
 <section>

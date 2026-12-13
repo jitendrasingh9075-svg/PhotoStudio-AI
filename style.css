@@ -637,3 +637,68 @@ footer button {
         min-height: 300px;
     }
 }
+/* =========================
+   BACKGROUND STUDIO
+========================= */
+
+.background-studio {
+    margin-top: 12px;
+    padding: 12px;
+
+    background: #192438;
+    border: 1px solid #354766;
+    border-radius: 12px;
+}
+
+.background-studio label {
+    margin-top: 14px;
+    font-weight: 600;
+    color: #dce5f5;
+}
+
+.background-studio .grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.background-studio .grid button {
+    min-height: 40px;
+    border-radius: 8px;
+    font-size: 12px;
+}
+
+#customBgColor {
+    width: 100%;
+    height: 45px;
+    padding: 4px;
+
+    background: #0c111a;
+    border: 1px solid #40506c;
+    border-radius: 8px;
+
+    cursor: pointer;
+}
+
+#backgroundImageInput {
+    width: 100%;
+    margin-top: 8px;
+
+    padding: 10px;
+
+    background: #0c111a;
+    color: white;
+
+    border: 1px solid #40506c;
+    border-radius: 8px;
+}
+
+#resetBackground {
+    margin-top: 15px;
+    background: #344a70;
+    border-color: #536b98;
+}
+
+#resetBackground:hover {
+    background: #5368b8;
+}
