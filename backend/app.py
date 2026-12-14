@@ -84,12 +84,12 @@ def remove_background():
         headers = {"x-api-key": api_key}
 
         files = {
-            "image_file": (
-                uploaded.filename or "photo.jpg",
-                image_bytes,
-                uploaded.mimetype or "application/octet-stream"
-            )
-        }
+    "image_file": (
+        "photo.jpg",
+        image_bytes,
+        uploaded.mimetype or "application/octet-stream"
+    )
+}
 
         response = requests.post(
             "https://removebackground.dev/v1/remove",
