@@ -1091,7 +1091,7 @@ $("resetBackground").addEventListener("click", () => {
             );
 
             const response = await fetch(
-                "https://photostudio-ai.onrender.com/api/remove-background",
+                "https://photostudio-ai-1.onrender.com/api/remove-background",
                 {
                     method: "POST",
                     body: form
