@@ -947,3 +947,24 @@ input[type="file"] {
     }
 
 }
+/* MOBILE ERASER VISIBILITY FIX */
+
+@media (max-width: 650px) {
+
+    .sidebar-right {
+        display: block !important;
+        order: 3;
+        width: 100%;
+        height: auto !important;
+        max-height: none !important;
+        overflow: visible !important;
+    }
+
+    #eraserToggle,
+    #eraserSize,
+    #eraserUndo {
+        display: block !important;
+        visibility: visible !important;
+    }
+
+}
