@@ -702,3 +702,248 @@ footer button {
 #resetBackground:hover {
     background: #5368b8;
 }
+/* ==================================
+   PHOTOSTUDIO AI - THREE PANEL LAYOUT
+================================== */
+
+main {
+    display: grid;
+    grid-template-columns: 270px minmax(0, 1fr) 290px;
+
+    height: calc(100vh - 68px);
+    min-height: 0;
+
+    overflow: hidden;
+}
+
+/* LEFT AND RIGHT SIDEBARS */
+
+aside {
+    height: 100%;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+
+    padding: 18px;
+
+    background: linear-gradient(180deg, #121a27, #0e1521);
+
+    scrollbar-width: thin;
+    scrollbar-color: #53668a #121a27;
+}
+
+.sidebar-left {
+    border-right: 1px solid var(--border);
+}
+
+.sidebar-right {
+    border-left: 1px solid var(--border);
+    border-right: none;
+}
+
+/* CENTER EDITOR */
+
+section {
+    min-width: 0;
+    min-height: 0;
+    height: 100%;
+
+    display: flex;
+    flex-direction: column;
+
+    overflow: hidden;
+}
+
+#dropZone {
+    flex: 1;
+    min-height: 0;
+
+    margin: 15px;
+}
+
+/* BACKGROUND STUDIO */
+
+.background-studio {
+    margin-top: 12px;
+}
+
+/* FILE INPUT */
+
+input[type="file"] {
+    max-width: 100%;
+}
+
+/* TABLET */
+
+@media (max-width: 1100px) {
+
+    main {
+        grid-template-columns: 230px minmax(0, 1fr) 245px;
+    }
+
+    aside {
+        padding: 12px;
+    }
+
+    .grid {
+        gap: 6px;
+    }
+
+    .grid button {
+        font-size: 11px;
+        padding: 9px 5px;
+    }
+
+}
+
+/* SMALL LAPTOP / TABLET */
+
+@media (max-width: 850px) {
+
+    main {
+        grid-template-columns: 200px minmax(0, 1fr) 220px;
+    }
+
+    aside {
+        padding: 10px;
+    }
+
+    .toolbar {
+        gap: 5px;
+        padding: 10px;
+    }
+
+    .toolbar button {
+        font-size: 11px;
+        padding: 8px;
+    }
+
+}
+
+/* MOBILE RESPONSIVE */
+
+@media (max-width: 650px) {
+
+    body {
+        overflow: auto;
+    }
+
+    header {
+        min-height: 60px;
+        padding: 10px 14px;
+    }
+
+    header b {
+        font-size: 19px;
+    }
+
+    main {
+        display: flex;
+        flex-direction: column;
+
+        height: auto;
+        min-height: calc(100vh - 60px);
+
+        overflow: visible;
+    }
+
+    /* Editor appears first */
+
+    section {
+        order: 1;
+
+        height: auto;
+        min-height: 450px;
+
+        overflow: visible;
+    }
+
+    /* Tool panels appear below editor */
+
+    .sidebar-left {
+        order: 2;
+
+        height: auto;
+        max-height: none;
+
+        overflow: visible;
+
+        border-right: none;
+        border-top: 1px solid var(--border);
+    }
+
+    .sidebar-right {
+        order: 3;
+
+        height: auto;
+        max-height: none;
+
+        overflow: visible;
+
+        border-left: none;
+        border-top: 1px solid var(--border);
+    }
+
+    .toolbar {
+        padding: 10px;
+        gap: 6px;
+    }
+
+    .toolbar span {
+        width: 100%;
+        margin-bottom: 5px;
+    }
+
+    .toolbar button {
+        padding: 9px;
+        font-size: 11px;
+    }
+
+    #dropZone {
+        margin: 10px;
+        min-height: 350px;
+        padding: 12px;
+    }
+
+    canvas {
+        max-height: 55vh;
+    }
+
+    aside {
+        padding: 16px;
+    }
+
+    .grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+    }
+
+    .grid button {
+        min-height: 42px;
+        font-size: 12px;
+    }
+
+    footer {
+        flex-wrap: wrap;
+        padding: 10px;
+    }
+
+}
+
+/* SMALL MOBILE */
+
+@media (max-width: 380px) {
+
+    header b {
+        font-size: 16px;
+    }
+
+    #dropZone {
+        min-height: 300px;
+    }
+
+    .grid {
+        gap: 6px;
+    }
+
+}

@@ -10,272 +10,267 @@
 <body>
 
 <header>
-<b>✦ PhotoStudio <em>AI</em></b>
-<button id="openImageBtn">＋ Open photo</button>
-<input id="fileInput" type="file" accept="image/*" hidden>
+    <b>✦ PhotoStudio <em>AI</em></b>
+    <button id="openImageBtn">＋ Open photo</button>
+    <input id="fileInput" type="file" accept="image/*" hidden>
 </header>
 
 <main>
 
-<aside>
+<!-- LEFT SIDEBAR -->
+<aside class="sidebar-left">
 
-<h3>IMAGE TOOLS</h3>
-<div class="grid">
-<button id="rotateLeft">↶ Rotate left</button>
-<button id="rotateRight">↷ Rotate right</button>
-<button id="flipH">⇋ Flip H</button>
-<button id="flipV">⇵ Flip V</button>
-</div>
+    <h3>IMAGE TOOLS</h3>
 
-<h3>ADJUSTMENTS</h3>
+    <div class="grid">
+        <button id="rotateLeft">↶ Rotate left</button>
+        <button id="rotateRight">↷ Rotate right</button>
+        <button id="flipH">⇋ Flip H</button>
+        <button id="flipV">⇵ Flip V</button>
+    </div>
 
-<label>Brightness <output id="brightnessVal">100%</output></label>
-<input id="brightness" type="range" min="0" max="200" value="100">
+    <h3>ADJUSTMENTS</h3>
 
-<label>Contrast <output id="contrastVal">100%</output></label>
-<input id="contrast" type="range" min="0" max="200" value="100">
+    <label>Brightness <output id="brightnessVal">100%</output></label>
+    <input id="brightness" type="range" min="0" max="200" value="100">
 
-<label>Saturation <output id="saturationVal">100%</output></label>
-<input id="saturation" type="range" min="0" max="200" value="100">
+    <label>Contrast <output id="contrastVal">100%</output></label>
+    <input id="contrast" type="range" min="0" max="200" value="100">
 
-<label>Soft blur <output id="blurVal">0px</output></label>
-<input id="blur" type="range" min="0" max="8" value="0">
+    <label>Saturation <output id="saturationVal">100%</output></label>
+    <input id="saturation" type="range" min="0" max="200" value="100">
 
-<h3>FILTERS</h3>
+    <label>Soft blur <output id="blurVal">0px</output></label>
+    <input id="blur" type="range" min="0" max="8" value="0">
 
-<div class="grid">
-
-    <button data-filter="none">Original</button>
-
-    <button data-filter="grayscale(1)">Grayscale</button>
-
-    <button data-filter="grayscale(1) contrast(1.35)">Black & White</button>
-
-    <button data-filter="sepia(0.85)">Sepia</button>
-
-    <button data-filter="sepia(0.4) contrast(1.1) saturate(0.85)">Vintage</button>
-
-    <button data-filter="sepia(0.3) saturate(1.5) contrast(1.1)">Retro</button>
-
-    <button data-filter="contrast(1.3) saturate(0.85)">Cinematic</button>
-
-    <button data-filter="sepia(0.2) saturate(1.3) brightness(1.08)">Warm Glow</button>
-
-    <button data-filter="hue-rotate(15deg) saturate(0.9)">Cool Tone</button>
-
-    <button data-filter="saturate(1.7) contrast(1.1)">Vivid</button>
-
-    <button data-filter="contrast(1.5) saturate(1.1)">Dramatic</button>
-
-    <button data-filter="sepia(0.3) saturate(1.5) brightness(1.08)">Golden</button>
-
-    <button data-filter="hue-rotate(90deg) saturate(1.3)">Emerald</button>
-
-    <button data-filter="brightness(1.08) contrast(0.9) saturate(0.9)">Soft</button>
-
-    <button data-filter="contrast(0.85) brightness(1.08) saturate(0.85)">Matte</button>
-
-    <button data-filter="contrast(0.8) brightness(1.1) saturate(0.8)">Fade</button>
-
-    <button data-filter="grayscale(1) contrast(1.6)">Noir</button>
-
-    <button data-filter="saturate(0.7) brightness(1.15) contrast(0.9)">Pastel</button>
-
-    <button data-filter="hue-rotate(180deg) saturate(1.2)">Ocean</button>
-
-    <button data-filter="sepia(0.25) saturate(1.4) hue-rotate(-10deg)">Autumn</button>
-
-</div>
-
-<h3>RESIZE & CROP</h3>
-
-<div class="grid">
-<input id="resizeWidth" type="number" placeholder="Width">
-<input id="resizeHeight" type="number" placeholder="Height">
-</div>
-
-<label class="check">
-<input id="keepRatio" type="checkbox" checked>
-Keep aspect ratio
-</label>
-
-<button id="applyResize" class="wide">Apply resize</button>
-
-<label>Crop Ratio</label>
-<select id="cropRatio">
-<option value="free">Free crop</option>
-<option value="1">Square 1:1</option>
-<option value=".8">Portrait 4:5</option>
-<option value=".666667">Portrait 2:3</option>
-<option value="1.777778">Landscape 16:9</option>
-</select>
-
-<label>OUTPUT SIZE</label>
-<select id="cropOutputSize">
-<option value="original">Original Crop Size</option>
-<option value="1080x1080">1080 × 1080 (Square)</option>
-<option value="1080x1350">1080 × 1350 (Instagram Portrait)</option>
-<option value="1080x1620">1080 × 1620 (2:3 Portrait)</option>
-<option value="1920x1080">1920 × 1080 (Landscape)</option>
-<option value="1080x1920">1080 × 1920 (Story / Reels)</option>
-</select>
-<label>RESIZE MODE</label>
-
-<select id="resizeMode">
-    <option value="center">Auto Center Crop</option>
-    <option value="fit">Fit Full Photo</option>
-</select>
-<button id="startCrop" class="wide">✂ Select crop area</button>
-
-<button id="applyCrop" class="wide accent" disabled>
-Apply selected crop
-</button>
-
-<button id="cancelCrop" class="wide" disabled>
-Cancel crop
-</button>
-<h3>EXPORT SETTINGS</h3>
-
-<label>FILE NAME</label>
-<input
-    id="exportFileName"
-    type="text"
-    placeholder="Enter file name"
-    value="PhotoStudio-edited"
-    style="width:100%;padding:10px;background:#0c111a;color:white;border:1px solid #40506c;border-radius:7px;"
->
-
-<label>IMAGE FORMAT</label>
-<select id="exportFormat">
-    <option value="png">PNG (High Quality)</option>
-    <option value="jpeg">JPG (Compressed)</option>
-</select>
-
-<label>
-    IMAGE QUALITY
-    <output id="exportQualityVal">90%</output>
-</label>
-
-<input
-    id="exportQuality"
-    type="range"
-    min="50"
-    max="100"
-    value="90"
->
-
-<p style="font-size:11px;color:#8290a7;">
-    PNG ignores the quality setting. JPG uses the selected quality.
-</p>
-<h3>CLEAN PHOTO</h3>
-
-<button id="enhanceBtn" class="wide accent">
-✧ Clean / Enhance
-</button>
-
-<button id="removeBgBtn" class="wide">
-✂ Remove Background (AI)
-</button>
-<!-- BACKGROUND STUDIO -->
-
-<h3>BACKGROUND STUDIO</h3>
-
-<div class="background-studio">
-
-    <label>Choose Background Color</label>
+    <h3>FILTERS</h3>
 
     <div class="grid">
 
-        <button type="button" data-bg-color="#ffffff">
-            White
-        </button>
+        <button data-filter="none">Original</button>
+        <button data-filter="grayscale(1)">Grayscale</button>
+        <button data-filter="grayscale(1) contrast(1.35)">Black & White</button>
+        <button data-filter="sepia(0.85)">Sepia</button>
+        <button data-filter="sepia(0.4) contrast(1.1) saturate(0.85)">Vintage</button>
+        <button data-filter="sepia(0.3) saturate(1.5) contrast(1.1)">Retro</button>
+        <button data-filter="contrast(1.3) saturate(0.85)">Cinematic</button>
+        <button data-filter="sepia(0.2) saturate(1.3) brightness(1.08)">Warm Glow</button>
+        <button data-filter="hue-rotate(15deg) saturate(0.9)">Cool Tone</button>
+        <button data-filter="saturate(1.7) contrast(1.1)">Vivid</button>
+        <button data-filter="contrast(1.5) saturate(1.1)">Dramatic</button>
+        <button data-filter="sepia(0.3) saturate(1.5) brightness(1.08)">Golden</button>
+        <button data-filter="hue-rotate(90deg) saturate(1.3)">Emerald</button>
+        <button data-filter="brightness(1.08) contrast(0.9) saturate(0.9)">Soft</button>
+        <button data-filter="contrast(0.85) brightness(1.08) saturate(0.85)">Matte</button>
+        <button data-filter="contrast(0.8) brightness(1.1) saturate(0.8)">Fade</button>
+        <button data-filter="grayscale(1) contrast(1.6)">Noir</button>
+        <button data-filter="saturate(0.7) brightness(1.15) contrast(0.9)">Pastel</button>
+        <button data-filter="hue-rotate(180deg) saturate(1.2)">Ocean</button>
+        <button data-filter="sepia(0.25) saturate(1.4) hue-rotate(-10deg)">Autumn</button>
 
-        <button type="button" data-bg-color="#000000">
-            Black
-        </button>
+    </div>
 
-        <button type="button" data-bg-color="#2563eb">
-            Blue
-        </button>
+    <h3>RESIZE & CROP</h3>
 
-        <button type="button" data-bg-color="#16a34a">
-            Green
-        </button>
+    <div class="grid">
+        <input id="resizeWidth" type="number" placeholder="Width">
+        <input id="resizeHeight" type="number" placeholder="Height">
+    </div>
 
-        <button type="button" data-bg-color="#dc2626">
-            Red
-        </button>
+    <label class="check">
+        <input id="keepRatio" type="checkbox" checked>
+        Keep aspect ratio
+    </label>
 
-        <button type="button" data-bg-color="#facc15">
-            Yellow
+    <button id="applyResize" class="wide">Apply resize</button>
+
+    <label>Crop Ratio</label>
+
+    <select id="cropRatio">
+        <option value="free">Free crop</option>
+        <option value="1">Square 1:1</option>
+        <option value=".8">Portrait 4:5</option>
+        <option value=".666667">Portrait 2:3</option>
+        <option value="1.777778">Landscape 16:9</option>
+    </select>
+
+    <label>OUTPUT SIZE</label>
+
+    <select id="cropOutputSize">
+        <option value="original">Original Crop Size</option>
+        <option value="1080x1080">1080 × 1080 (Square)</option>
+        <option value="1080x1350">1080 × 1350 (Instagram Portrait)</option>
+        <option value="1080x1620">1080 × 1620 (2:3 Portrait)</option>
+        <option value="1920x1080">1920 × 1080 (Landscape)</option>
+        <option value="1080x1920">1080 × 1920 (Story / Reels)</option>
+    </select>
+
+    <label>RESIZE MODE</label>
+
+    <select id="resizeMode">
+        <option value="center">Auto Center Crop</option>
+        <option value="fit">Fit Full Photo</option>
+    </select>
+
+    <button id="startCrop" class="wide">✂ Select crop area</button>
+
+    <button id="applyCrop" class="wide accent" disabled>
+        Apply selected crop
+    </button>
+
+    <button id="cancelCrop" class="wide" disabled>
+        Cancel crop
+    </button>
+
+</aside>
+
+
+<!-- CENTER PHOTO EDITOR -->
+<section>
+
+    <div class="toolbar">
+        <span id="imageInfo">No image selected</span>
+
+        <button id="undoBtn" disabled>Undo</button>
+        <button id="redoBtn" disabled>Redo</button>
+        <button id="compareBtn" disabled>Before / After</button>
+        <button id="downloadBtn" disabled>↓ Download</button>
+    </div>
+
+    <div id="dropZone">
+
+        <div id="emptyState">
+            <h2>Your photo editing studio</h2>
+            <p>Choose a photo or drag it here.</p>
+            <button id="emptyOpenBtn">Choose photo</button>
+        </div>
+
+        <div id="canvasWrap" hidden>
+            <canvas id="editorCanvas"></canvas>
+            <div id="cropBox" hidden></div>
+        </div>
+
+        <span id="compareLabel" hidden>Original preview</span>
+
+    </div>
+
+    <footer>
+        <span>Photos stay in your browser. AI background removal needs the local Python server.</span>
+        <button id="resetBtn" disabled>Reset all</button>
+    </footer>
+
+</section>
+
+
+<!-- RIGHT SIDEBAR -->
+<aside class="sidebar-right">
+
+    <h3>AI PHOTO TOOLS</h3>
+
+    <button id="enhanceBtn" class="wide accent">
+        ✧ Clean / Enhance
+    </button>
+
+    <button id="removeBgBtn" class="wide">
+        ✂ Remove Background (AI)
+    </button>
+<h3>BACKGROUND ERASER</h3>
+
+<button id="eraserToggle" class="wide">
+    🖌️ Enable Eraser
+</button>
+
+<label>
+    Brush Size
+    <output id="eraserSizeVal">25px</output>
+</label>
+
+<input
+    id="eraserSize"
+    type="range"
+    min="5"
+    max="100"
+    value="25"
+>
+
+<button id="eraserUndo" class="wide" disabled>
+    ↶ Undo Eraser
+</button>
+
+<p style="font-size:11px;color:#8290a7;">
+    Enable eraser and drag over unwanted background areas.
+</p>
+
+    <h3>BACKGROUND STUDIO</h3>
+
+    <div class="background-studio">
+
+        <label>Choose Background Color</label>
+
+        <div class="grid">
+
+            <button type="button" data-bg-color="#ffffff">White</button>
+            <button type="button" data-bg-color="#000000">Black</button>
+            <button type="button" data-bg-color="#2563eb">Blue</button>
+            <button type="button" data-bg-color="#16a34a">Green</button>
+            <button type="button" data-bg-color="#dc2626">Red</button>
+            <button type="button" data-bg-color="#facc15">Yellow</button>
+
+        </div>
+
+        <label for="customBgColor">Custom Background Color</label>
+
+        <input type="color" id="customBgColor" value="#ffffff">
+
+        <label for="backgroundImageInput">Upload Background Image</label>
+
+        <input type="file" id="backgroundImageInput" accept="image/*">
+
+        <button type="button" id="resetBackground" class="wide">
+            Reset Background
         </button>
 
     </div>
 
-    <label for="customBgColor">
-        Custom Background Color
+
+    <h3>EXPORT SETTINGS</h3>
+
+    <label>FILE NAME</label>
+
+    <input
+        id="exportFileName"
+        type="text"
+        placeholder="Enter file name"
+        value="PhotoStudio-edited"
+        style="width:100%;padding:10px;background:#0c111a;color:white;border:1px solid #40506c;border-radius:7px;"
+    >
+
+    <label>IMAGE FORMAT</label>
+
+    <select id="exportFormat">
+        <option value="png">PNG (High Quality)</option>
+        <option value="jpeg">JPG (Compressed)</option>
+    </select>
+
+    <label>
+        IMAGE QUALITY
+        <output id="exportQualityVal">90%</output>
     </label>
 
     <input
-        type="color"
-        id="customBgColor"
-        value="#ffffff"
+        id="exportQuality"
+        type="range"
+        min="50"
+        max="100"
+        value="90"
     >
 
-    <label for="backgroundImageInput">
-        Upload Background Image
-    </label>
+    <p style="font-size:11px;color:#8290a7;">
+        PNG ignores the quality setting. JPG uses the selected quality.
+    </p>
 
-    <input
-        type="file"
-        id="backgroundImageInput"
-        accept="image/*"
-    >
-
-    <button
-        type="button"
-        id="resetBackground"
-        class="wide"
-    >
-        Reset Background
-    </button>
-
-</div>
 </aside>
 
-<section>
-
-<div class="toolbar">
-<span id="imageInfo">No image selected</span>
-<button id="undoBtn" disabled>Undo</button>
-<button id="redoBtn" disabled>Redo</button>
-<button id="compareBtn" disabled>Before / After</button>
-<button id="downloadBtn" disabled>↓ Download</button>
-</div>
-
-<div id="dropZone">
-
-<div id="emptyState">
-<h2>Your photo editing studio</h2>
-<p>Choose a photo or drag it here.</p>
-<button id="emptyOpenBtn">Choose photo</button>
-</div>
-
-<div id="canvasWrap" hidden>
-<canvas id="editorCanvas"></canvas>
-<div id="cropBox" hidden></div>
-</div>
-
-<span id="compareLabel" hidden>Original preview</span>
-
-</div>
-
-<footer>
-<span>Photos stay in your browser. AI background removal needs the local Python server.</span>
-<button id="resetBtn" disabled>Reset all</button>
-</footer>
-
-</section>
 </main>
 
 <div id="toast"></div>

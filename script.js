@@ -20,7 +20,7 @@
 
 backgroundColor: null,
 backgroundImage: null,
-
+eraserStrokes: [],
 history: [],
         index: -1
     };
@@ -30,7 +30,8 @@ history: [],
     let cropStart = null;
     let selection = null;
     let originalPhoto = null;
-
+let eraserEnabled = false;
+let activeEraserStroke = null;
     // -------------------------
     // MESSAGE
     // -------------------------
@@ -76,7 +77,12 @@ history: [],
             blur: state.blur,
             filter: state.filter,
 backgroundColor: state.backgroundColor,
-backgroundImage: state.backgroundImage
+backgroundImage: state.backgroundImage,
+
+eraserStrokes: state.eraserStrokes.map(stroke => ({
+    size: stroke.size,
+    points: stroke.points.map(point => ({ ...point }))
+}))
         };
     }
 
@@ -135,7 +141,124 @@ backgroundImage: state.backgroundImage
             restoreHistory(state.history[state.index]);
         }
     };
+// =========================
+// ERASER CONTROLS
+// =========================
 
+$("eraserToggle").onclick = () => {
+
+    if (!needImage()) return;
+
+    if (cropping) {
+        cancelCrop();
+    }
+
+    eraserEnabled = !eraserEnabled;
+
+    $("eraserToggle").textContent = eraserEnabled
+        ? "❌ Disable Eraser"
+        : "🖌️ Enable Eraser";
+
+    canvas.classList.toggle("eraser-active", eraserEnabled);
+
+    toast(eraserEnabled
+        ? "Eraser enabled. Drag on the photo."
+        : "Eraser disabled.");
+};
+
+
+// BRUSH SIZE
+
+$("eraserSize").oninput = () => {
+    $("eraserSizeVal").textContent =
+        $("eraserSize").value + "px";
+};
+
+
+// UNDO ERASER
+
+$("eraserUndo").onclick = () => {
+
+    if (!state.eraserStrokes.length) return;
+
+    state.eraserStrokes.pop();
+
+    render();
+    saveHistory();
+
+    $("eraserUndo").disabled =
+        state.eraserStrokes.length === 0;
+
+    toast("Last eraser stroke undone.");
+};
+
+
+// GET ERASER POSITION
+
+function getEraserPoint(event) {
+
+    const rect = canvas.getBoundingClientRect();
+
+    return {
+        x: (event.clientX - rect.left) * canvas.width / rect.width,
+        y: (event.clientY - rect.top) * canvas.height / rect.height
+    };
+}
+
+
+// START ERASING
+
+canvas.addEventListener("pointerdown", event => {
+
+    if (!eraserEnabled || !state.image) return;
+
+    event.preventDefault();
+
+    activeEraserStroke = {
+        size: Number($("eraserSize").value),
+        points: [getEraserPoint(event)]
+    };
+
+    canvas.setPointerCapture(event.pointerId);
+
+    render();
+});
+
+
+// MOVE ERASER
+
+canvas.addEventListener("pointermove", event => {
+
+    if (!activeEraserStroke) return;
+
+    event.preventDefault();
+
+    activeEraserStroke.points.push(getEraserPoint(event));
+
+    render();
+});
+
+
+// FINISH ERASING
+
+function finishEraserStroke() {
+
+    if (!activeEraserStroke) return;
+
+    state.eraserStrokes.push(activeEraserStroke);
+
+    activeEraserStroke = null;
+
+    render();
+    saveHistory();
+
+    $("eraserUndo").disabled = false;
+}
+
+
+canvas.addEventListener("pointerup", finishEraserStroke);
+
+canvas.addEventListener("pointercancel", finishEraserStroke);
     // -------------------------
     // CONTROLS
     // -------------------------
@@ -190,73 +313,149 @@ function drawBackground(context, width, height) {
     // RENDER IMAGE
     // -------------------------
 
-    function render(original = false) {
-        if (!state.image) return;
+    // -------------------------
+// ERASER DRAW FUNCTION
+// -------------------------
 
-        const width =
-            state.rotation % 180 === 0
-                ? state.width
-                : state.height;
+function drawEraserStroke(context, stroke) {
+    if (!stroke.points.length) return;
 
-        const height =
-            state.rotation % 180 === 0
-                ? state.height
-                : state.width;
+    context.save();
 
-        canvas.width = width;
-        canvas.height = height;
+    context.globalCompositeOperation = "destination-out";
+    context.lineWidth = stroke.size * 2;
+    context.lineCap = "round";
+    context.lineJoin = "round";
 
-        ctx.clearRect(0, 0, width, height);
+    const points = stroke.points;
 
-        ctx.save();
+    context.beginPath();
 
-        ctx.translate(width / 2, height / 2);
-
-        ctx.rotate(state.rotation * Math.PI / 180);
-
-        ctx.scale(
-            state.flipH ? -1 : 1,
-            state.flipV ? -1 : 1
+    if (points.length === 1) {
+        context.arc(
+            points[0].x,
+            points[0].y,
+            stroke.size,
+            0,
+            Math.PI * 2
         );
 
-        let filter = "";
+        context.fill();
+    } else {
+        context.moveTo(points[0].x, points[0].y);
 
-        if (!original) {
-            filter =
-                `brightness(${state.brightness}%) ` +
-                `contrast(${state.contrast}%) ` +
-                `saturate(${state.saturation}%) ` +
-                `blur(${state.blur}px) ` +
-                (state.filter === "none" ? "" : state.filter);
+        for (let i = 1; i < points.length; i++) {
+            context.lineTo(points[i].x, points[i].y);
         }
 
-        ctx.filter = original ? "none" : filter;
-
-        ctx.drawImage(
-            state.image,
-            -state.width / 2,
-            -state.height / 2,
-            state.width,
-            state.height
-        );
-
-        ctx.restore();
-
-        $("canvasWrap").hidden = false;
-        $("emptyState").hidden = true;
-
-        $("imageInfo").textContent =
-            `${width} × ${height} px`;
-
-        [
-            "downloadBtn",
-            "resetBtn",
-            "compareBtn",
-            "removeBgBtn"
-        ].forEach(id => {
-            $(id).disabled = false;
-        });
+        context.stroke();
     }
+
+    context.restore();
+}
+
+
+// -------------------------
+// RENDER IMAGE
+// -------------------------
+
+function render(original = false) {
+
+    if (!state.image) return;
+
+    const width =
+        state.rotation % 180 === 0
+            ? state.width
+            : state.height;
+
+    const height =
+        state.rotation % 180 === 0
+            ? state.height
+            : state.width;
+
+    canvas.width = width;
+    canvas.height = height;
+
+    ctx.clearRect(0, 0, width, height);
+
+    // Draw background first
+    drawBackground(ctx, width, height);
+
+    // Create separate transparent photo layer
+    const photoLayer = document.createElement("canvas");
+
+    photoLayer.width = width;
+    photoLayer.height = height;
+
+    const photoCtx = photoLayer.getContext("2d");
+
+    photoCtx.save();
+
+    photoCtx.translate(width / 2, height / 2);
+
+    photoCtx.rotate(state.rotation * Math.PI / 180);
+
+    photoCtx.scale(
+        state.flipH ? -1 : 1,
+        state.flipV ? -1 : 1
+    );
+
+    let filter = "";
+
+    if (!original) {
+        filter =
+            `brightness(${state.brightness}%) ` +
+            `contrast(${state.contrast}%) ` +
+            `saturate(${state.saturation}%) ` +
+            `blur(${state.blur}px) ` +
+            (state.filter === "none" ? "" : state.filter);
+    }
+
+    photoCtx.filter = original ? "none" : filter;
+
+    photoCtx.drawImage(
+        state.image,
+        -state.width / 2,
+        -state.height / 2,
+        state.width,
+        state.height
+    );
+
+    photoCtx.restore();
+
+    // Erase only the photo layer
+    if (!original) {
+
+        state.eraserStrokes.forEach(stroke => {
+            drawEraserStroke(photoCtx, stroke);
+        });
+
+        if (activeEraserStroke) {
+            drawEraserStroke(photoCtx, activeEraserStroke);
+        }
+    }
+
+    // Combine photo with background
+    ctx.drawImage(photoLayer, 0, 0);
+
+    $("canvasWrap").hidden = false;
+    $("emptyState").hidden = true;
+
+    $("imageInfo").textContent =
+        `${width} × ${height} px`;
+
+    [
+        "downloadBtn",
+        "resetBtn",
+        "compareBtn",
+        "removeBgBtn"
+    ].forEach(id => {
+        $(id).disabled = false;
+    });
+}
+
+// Apply manual eraser strokes
+
 
     // -------------------------
     // OPEN IMAGE
@@ -320,10 +519,15 @@ function drawBackground(context, width, height) {
         image.src = url;
     }
 
-    $("openImageBtn").onclick =
-    $("emptyOpenBtn").onclick = () => {
-        $("fileInput").click();
-    };
+   // OPEN PHOTO BUTTON
+$("openImageBtn").addEventListener("click", () => {
+    $("fileInput").click();
+});
+
+// EMPTY STATE OPEN BUTTON
+$("emptyOpenBtn").addEventListener("click", () => {
+    $("fileInput").click();
+});
 
     $("fileInput").onchange = event => {
         if (event.target.files[0]) {
@@ -452,7 +656,57 @@ $("customBgColor").addEventListener("input", event => {
 });
 
 $("customBgColor").addEventListener("change", saveHistory);
+// ================================
+// UPLOAD BACKGROUND IMAGE
+// ================================
 
+$("backgroundImageInput").addEventListener("change", event => {
+
+    const file = event.target.files[0];
+
+    if (!file) return;
+
+    if (!file.type.startsWith("image/")) {
+        toast("Please select a valid image.");
+        return;
+    }
+
+    const imageUrl = URL.createObjectURL(file);
+    const background = new Image();
+
+    background.onload = () => {
+
+        // Set uploaded background
+        state.backgroundImage = background;
+
+        // Remove selected background color
+        state.backgroundColor = null;
+
+        // Update canvas
+        render();
+
+        // Save history
+        saveHistory();
+
+        URL.revokeObjectURL(imageUrl);
+
+        toast("Background image applied successfully!");
+
+    };
+
+    background.onerror = () => {
+
+        URL.revokeObjectURL(imageUrl);
+
+        toast("Could not load background image.");
+
+    };
+
+    background.src = imageUrl;
+
+    event.target.value = "";
+
+});
 
 // RESET BACKGROUND
 
@@ -1061,113 +1315,139 @@ $("resetBackground").addEventListener("click", () => {
     };
 
     // -------------------------
-    // AI BACKGROUND REMOVAL
-    // -------------------------
+   // ================================
+// AI BACKGROUND REMOVAL
+// Browser Based - No API Key
+// ================================
 
-    $("removeBgBtn").onclick = async () => {
-        if (!needImage()) return;
+$("removeBgBtn").onclick = async () => {
 
-        const button = $("removeBgBtn");
-        const oldText = button.textContent;
+    if (!needImage()) return;
 
-        button.disabled = true;
-        button.textContent = "Removing background...";
+    const button = $("removeBgBtn");
+    const oldText = button.textContent;
 
-        try {
-            const blob = await new Promise(resolve => {
-                canvas.toBlob(resolve, "image/png");
-            });
+    button.disabled = true;
+    button.textContent = "Loading AI Model...";
 
-            if (!blob) {
-                throw new Error("Could not prepare image.");
-            }
+    let resultUrl = null;
 
-            const form = new FormData();
+    try {
 
-            form.append(
-                "image",
-                blob,
-                (state.name || "photo") + ".png"
-            );
+        // Load AI library directly in browser
+        const { removeBackground } = await import(
+    "https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.7.0/+esm"
+);
 
-            const response = await fetch(
-                "https://photostudio-ai.onrender.com/api/remove-background",
-                {
-                    method: "POST",
-                    body: form
-                }
-            );
+        button.textContent = "Preparing Image...";
 
-            if (!response.ok) {
-                let message = "Background removal failed.";
+        // Convert current canvas to PNG
+        const inputBlob = await new Promise(resolve => {
+            canvas.toBlob(resolve, "image/png");
+        });
 
-                try {
-                    const data = await response.json();
+        if (!inputBlob) {
+            throw new Error("Could not prepare image.");
+        }
 
-                    if (data.error) {
-                        message = data.error;
+        button.textContent = "Removing Background...";
+
+        // AI background removal
+        const resultBlob = await removeBackground(
+            inputBlob,
+            {
+                model: "isnet_quint8",
+                device: "cpu",
+                output: {
+                    format: "image/png",
+                    type: "foreground"
+                },
+                progress: (key, current, total) => {
+                    if (total > 0) {
+                        const percent = Math.round(
+                            current / total * 100
+                        );
+
+                        button.textContent =
+                            `Loading AI Model ${percent}%`;
                     }
-                } catch (_) {}
-
-                throw new Error(message);
+                }
             }
+        );
 
-            const resultBlob = await response.blob();
+        if (!resultBlob) {
+            throw new Error("Background removal failed.");
+        }
 
-            const url = URL.createObjectURL(resultBlob);
+        resultUrl = URL.createObjectURL(resultBlob);
 
-            const image = new Image();
+        // Load processed image
+        const image = new Image();
 
-            image.onload = () => {
-                saveHistory();
+        await new Promise((resolve, reject) => {
 
-                state.image = image;
-                state.width = image.naturalWidth;
-                state.height = image.naturalHeight;
-
-                state.rotation = 0;
-                state.flipH = false;
-                state.flipV = false;
-
-                state.brightness = 100;
-                state.contrast = 100;
-                state.saturation = 100;
-                state.blur = 0;
-                state.filter = "none";
-
-                updateControls();
-                render();
-                saveHistory();
-
-                URL.revokeObjectURL(url);
-
-                button.disabled = false;
-                button.textContent = oldText;
-
-                toast("Background removed successfully!");
-            };
+            image.onload = resolve;
 
             image.onerror = () => {
-                URL.revokeObjectURL(url);
-
-                button.disabled = false;
-                button.textContent = oldText;
-
-                toast("Could not open processed image.");
+                reject(
+                    new Error("Could not open processed image.")
+                );
             };
 
-            image.src = url;
+            image.src = resultUrl;
 
-        } catch (error) {
-            button.disabled = false;
-            button.textContent = oldText;
+        });
 
-            toast(
-                error.message ||
-                "Could not connect to Python backend."
-            );
+        // Save previous state
+        saveHistory();
+
+        // Update editor image
+        state.image = image;
+
+        state.width = image.naturalWidth;
+        state.height = image.naturalHeight;
+
+        state.rotation = 0;
+        state.flipH = false;
+        state.flipV = false;
+
+        state.brightness = 100;
+        state.contrast = 100;
+        state.saturation = 100;
+        state.blur = 0;
+        state.filter = "none";
+
+        state.backgroundColor = null;
+        state.backgroundImage = null;
+
+        updateControls();
+        render();
+
+        saveHistory();
+
+        toast("Background removed successfully!");
+
+    } catch (error) {
+
+        console.error("BG Removal Error:", error);
+
+        toast(
+            error.message ||
+            "Background removal failed. Please try again."
+        );
+
+    } finally {
+
+        if (resultUrl) {
+            URL.revokeObjectURL(resultUrl);
         }
-    };
+
+        button.disabled = false;
+        button.textContent = oldText;
+
+    }
+
+};
 
     // -------------------------
     // RESET
@@ -1229,160 +1509,123 @@ $("resetBackground").addEventListener("click", () => {
     };
 
     // -------------------------
-    // ADVANCED DOWNLOAD / EXPORT
     // -------------------------
+// ADVANCED DOWNLOAD / EXPORT
+// -------------------------
 
-    $("downloadBtn").onclick = () => {
-        if (!needImage()) return;
+$("downloadBtn").onclick = () => {
 
-        const width =
-            state.rotation % 180 === 0
-                ? state.width
-                : state.height;
+    if (!needImage()) return;
 
-        const height =
-            state.rotation % 180 === 0
-                ? state.height
-                : state.width;
+    const width =
+        state.rotation % 180 === 0
+            ? state.width
+            : state.height;
 
-        const output = document.createElement("canvas");
+    const height =
+        state.rotation % 180 === 0
+            ? state.height
+            : state.width;
 
-        output.width = width;
-        output.height = height;
+    const output = document.createElement("canvas");
 
-        const outputCtx = output.getContext("2d");
+    output.width = width;
+    output.height = height;
 
-        const format = $("exportFormat").value;
-        const quality = Number($("exportQuality").value) / 100;
+    const outputCtx = output.getContext("2d");
 
-        let fileName = $("exportFileName").value.trim();
+    const format = $("exportFormat").value;
+    const quality = Number($("exportQuality").value) / 100;
 
-        if (!fileName) {
-            fileName = "PhotoStudio-edited";
-        }
+    let fileName = $("exportFileName").value.trim();
 
-        // WHITE BACKGROUND FOR JPG
+    if (!fileName) {
+        fileName = "PhotoStudio-edited";
+    }
 
-        if (format === "jpeg") {
-            outputCtx.fillStyle = "#ffffff";
-            outputCtx.fillRect(0, 0, width, height);
-        }
+    // JPEG needs a solid background
+    if (format === "jpeg") {
+        outputCtx.fillStyle = "#ffffff";
+        outputCtx.fillRect(0, 0, width, height);
+    }
 
-        outputCtx.save();
+    // Apply selected background
+    drawBackground(outputCtx, width, height);
 
-        outputCtx.translate(width / 2, height / 2);
+    // Create transparent photo layer
+    const photoLayer = document.createElement("canvas");
 
-        outputCtx.rotate(state.rotation * Math.PI / 180);
+    photoLayer.width = width;
+    photoLayer.height = height;
 
-        outputCtx.scale(
-            state.flipH ? -1 : 1,
-            state.flipV ? -1 : 1
-        );
+    const photoCtx = photoLayer.getContext("2d");
 
-        outputCtx.filter =
-            `brightness(${state.brightness}%) ` +
-            `contrast(${state.contrast}%) ` +
-            `saturate(${state.saturation}%) ` +
-            `blur(${state.blur}px) ` +
-            (state.filter === "none" ? "" : state.filter);
+    photoCtx.save();
 
-        outputCtx.drawImage(
-            state.image,
-            -state.width / 2,
-            -state.height / 2,
-            state.width,
-            state.height
-        );
+    photoCtx.translate(width / 2, height / 2);
 
-        outputCtx.restore();
+    photoCtx.rotate(state.rotation * Math.PI / 180);
 
-        const mimeType =
-            format === "jpeg" ? "image/jpeg" : "image/png";
+    photoCtx.scale(
+        state.flipH ? -1 : 1,
+        state.flipV ? -1 : 1
+    );
 
-        const extension =
-            format === "jpeg" ? "jpg" : "png";
+    photoCtx.filter =
+        `brightness(${state.brightness}%) ` +
+        `contrast(${state.contrast}%) ` +
+        `saturate(${state.saturation}%) ` +
+        `blur(${state.blur}px) ` +
+        (state.filter === "none" ? "" : state.filter);
 
-        output.toBlob(blob => {
-            if (!blob) {
-                toast("Export failed. Please try again.");
-                return;
-            }
+    photoCtx.drawImage(
+        state.image,
+        -state.width / 2,
+        -state.height / 2,
+        state.width,
+        state.height
+    );
 
-            const url = URL.createObjectURL(blob);
+    photoCtx.restore();
 
-            const link = document.createElement("a");
-
-            link.download = fileName + "." + extension;
-            link.href = url;
-
-            link.click();
-
-            setTimeout(() => {
-                URL.revokeObjectURL(url);
-            }, 1000);
-
-            toast("Photo exported successfully!");
-
-        }, mimeType, quality);
-    };
-
-    // -------------------------
-    // DRAG AND DROP
-    // -------------------------
-
-    const dropZone = $("dropZone");
-
-    ["dragover", "dragenter"].forEach(eventName => {
-        dropZone.addEventListener(eventName, event => {
-            event.preventDefault();
-
-            dropZone.classList.add("dragover");
-        });
+    // Apply Eraser strokes
+    state.eraserStrokes.forEach(stroke => {
+        drawEraserStroke(photoCtx, stroke);
     });
 
-    ["dragleave", "drop"].forEach(eventName => {
-        dropZone.addEventListener(eventName, event => {
-            event.preventDefault();
+    // Combine photo with background
+    outputCtx.drawImage(photoLayer, 0, 0);
 
-            dropZone.classList.remove("dragover");
-        });
-    });
+    const mimeType =
+        format === "jpeg" ? "image/jpeg" : "image/png";
 
-    dropZone.addEventListener("drop", event => {
-        openImage(event.dataTransfer.files[0]);
-    });
+    const extension =
+        format === "jpeg" ? "jpg" : "png";
 
-    // -------------------------
-    // KEYBOARD SHORTCUTS
-    // -------------------------
+    output.toBlob(blob => {
 
-    document.addEventListener("keydown", event => {
-        const target = event.target;
-
-        if (
-            target &&
-            ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName)
-        ) {
+        if (!blob) {
+            toast("Export failed. Please try again.");
             return;
         }
 
-        if (
-            (event.ctrlKey || event.metaKey) &&
-            event.key.toLowerCase() === "z"
-        ) {
-            event.preventDefault();
-            $("undoBtn").click();
-        }
+        const url = URL.createObjectURL(blob);
 
-        if (
-            (event.ctrlKey || event.metaKey) &&
-            event.key.toLowerCase() === "y"
-        ) {
-            event.preventDefault();
-            $("redoBtn").click();
-        }
-    });
+        const link = document.createElement("a");
 
+        link.download = fileName + "." + extension;
+        link.href = url;
+
+        link.click();
+
+        setTimeout(() => {
+            URL.revokeObjectURL(url);
+        }, 1000);
+
+        toast("Photo exported successfully!");
+
+    }, mimeType, quality);
+};
     // -------------------------
     // EXPORT QUALITY
     // -------------------------
