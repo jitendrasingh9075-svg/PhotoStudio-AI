@@ -1,8 +1,7 @@
 import os
-import time
 from io import BytesIO
 
-import requests
+from rembg import remove
 from flask import Flask, request, jsonify, send_file
 from flask_cors import CORS
 from PIL import Image, ImageEnhance, ImageOps
