@@ -1351,7 +1351,7 @@ $("removeBgBtn").onclick = async () => {
 
         // Send image to Python server
         const response = await fetch(
-            "http://10.197.185.212:5000/api/remove-background",
+            "https://photostudio-ai-1.onrender.com/api/remove-background",
             {
                 method: "POST",
                 body: formData
