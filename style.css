@@ -968,3 +968,43 @@ input[type="file"] {
     }
 
 }
+/* MOBILE TOOL PANEL ORDER FIX */
+
+@media (max-width: 650px) {
+
+    .sidebar-right {
+        order: 2 !important;
+        display: block !important;
+        width: 100%;
+    }
+
+    .sidebar-left {
+        order: 3 !important;
+    }
+
+}
+/* MOBILE TOOL PANEL FIX */
+
+@media (max-width: 650px) {
+
+    .sidebar-right {
+        order: 2 !important;
+        display: block !important;
+        width: 100%;
+        height: auto !important;
+        max-height: none !important;
+        overflow: visible !important;
+    }
+
+    .sidebar-left {
+        order: 3 !important;
+    }
+
+    #eraserToggle,
+    #eraserSize,
+    #eraserUndo {
+        display: block !important;
+        visibility: visible !important;
+    }
+
+}

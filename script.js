@@ -1320,6 +1320,8 @@ $("resetBackground").addEventListener("click", () => {
 // Browser Based - No API Key
 // ================================
 
+// BACKGROUND REMOVAL - PYTHON AI BACKEND
+
 $("removeBgBtn").onclick = async () => {
 
     if (!needImage()) return;
@@ -1328,82 +1330,60 @@ $("removeBgBtn").onclick = async () => {
     const oldText = button.textContent;
 
     button.disabled = true;
-    button.textContent = "Loading AI Model...";
+    button.textContent = "Preparing Image...";
 
     let resultUrl = null;
 
     try {
 
-        // Load AI library directly in browser
-        const { removeBackground } = await import(
-    "https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.7.0/+esm"
-);
-
-        button.textContent = "Preparing Image...";
-
-        // Convert current canvas to PNG
-        const inputBlob = await new Promise(resolve => {
-            canvas.toBlob(resolve, "image/png");
+        // Prepare image from editor canvas
+        const inputBlob = await new Promise((resolve, reject) => {
+            canvas.toBlob(blob => {
+                if (blob) resolve(blob);
+                else reject(new Error("Could not prepare image"));
+            }, "image/png");
         });
 
-        if (!inputBlob) {
-            throw new Error("Could not prepare image.");
-        }
+        const formData = new FormData();
+        formData.append("image", inputBlob, "photo.png");
 
         button.textContent = "Removing Background...";
 
-        // AI background removal
-        const resultBlob = await removeBackground(
-            inputBlob,
+        // Send image to Python server
+        const response = await fetch(
+            "http://10.197.185.212:5000/api/remove-background",
             {
-                model: "isnet_quint8",
-                device: "cpu",
-                output: {
-                    format: "image/png",
-                    type: "foreground"
-                },
-                progress: (key, current, total) => {
-                    if (total > 0) {
-                        const percent = Math.round(
-                            current / total * 100
-                        );
-
-                        button.textContent =
-                            `Loading AI Model ${percent}%`;
-                    }
-                }
+                method: "POST",
+                body: formData
             }
         );
 
-        if (!resultBlob) {
-            throw new Error("Background removal failed.");
+        if (!response.ok) {
+            const errorData = await response.json();
+            throw new Error(
+                errorData.error || "Background removal failed"
+            );
+        }
+
+        const resultBlob = await response.blob();
+
+        if (!resultBlob.size) {
+            throw new Error("Empty image received");
         }
 
         resultUrl = URL.createObjectURL(resultBlob);
 
-        // Load processed image
         const image = new Image();
 
         await new Promise((resolve, reject) => {
-
             image.onload = resolve;
-
-            image.onerror = () => {
-                reject(
-                    new Error("Could not open processed image.")
-                );
-            };
-
+            image.onerror = reject;
             image.src = resultUrl;
-
         });
 
-        // Save previous state
         saveHistory();
 
-        // Update editor image
         state.image = image;
-
         state.width = image.naturalWidth;
         state.height = image.naturalHeight;
 
@@ -1422,19 +1402,14 @@ $("removeBgBtn").onclick = async () => {
 
         updateControls();
         render();
-
         saveHistory();
 
         toast("Background removed successfully!");
 
     } catch (error) {
 
-        console.error("BG Removal Error:", error);
-
-        toast(
-            error.message ||
-            "Background removal failed. Please try again."
-        );
+        console.error("Background Removal Error:", error);
+        toast(error.message || "Background removal failed");
 
     } finally {
 
@@ -1444,11 +1419,106 @@ $("removeBgBtn").onclick = async () => {
 
         button.disabled = false;
         button.textContent = oldText;
-
     }
-
 };
+// BACKGROUND REMOVAL - PYTHON AI BACKEND
 
+$("removeBgBtn").onclick = async () => {
+
+    if (!needImage()) return;
+
+    const button = $("removeBgBtn");
+    const oldText = button.textContent;
+
+    button.disabled = true;
+    button.textContent = "Preparing Image...";
+
+    let resultUrl = null;
+
+    try {
+        const inputBlob = await new Promise((resolve, reject) => {
+            canvas.toBlob(blob => {
+                if (blob) resolve(blob);
+                else reject(new Error("Could not prepare image"));
+            }, "image/png");
+        });
+
+        const formData = new FormData();
+        formData.append("image", inputBlob, "photo.png");
+
+        button.textContent = "Removing Background...";
+
+        const response = await fetch(
+            "http://10.197.185.212:5000/api/remove-background",
+            {
+                method: "POST",
+                body: formData
+            }
+        );
+
+        if (!response.ok) {
+            let message = "Background removal failed";
+            try {
+                const data = await response.json();
+                message = data.error || message;
+            } catch (_) {}
+            throw new Error(message);
+        }
+
+        const resultBlob = await response.blob();
+
+        if (!resultBlob.size) {
+            throw new Error("Empty image received");
+        }
+
+        resultUrl = URL.createObjectURL(resultBlob);
+
+        const image = new Image();
+
+        await new Promise((resolve, reject) => {
+            image.onload = resolve;
+            image.onerror = () => reject(
+                new Error("Could not load processed image")
+            );
+            image.src = resultUrl;
+        });
+
+        saveHistory();
+
+        state.image = image;
+        state.width = image.naturalWidth;
+        state.height = image.naturalHeight;
+
+        state.rotation = 0;
+        state.flipH = false;
+        state.flipV = false;
+
+        state.brightness = 100;
+        state.contrast = 100;
+        state.saturation = 100;
+        state.blur = 0;
+        state.filter = "none";
+
+        state.backgroundColor = null;
+        state.backgroundImage = null;
+
+        updateControls();
+        render();
+        saveHistory();
+
+        toast("Background removed successfully!");
+
+    } catch (error) {
+        console.error("Background Removal Error:", error);
+        toast(error.message || "Background removal failed");
+
+    } finally {
+        if (resultUrl) URL.revokeObjectURL(resultUrl);
+
+        button.disabled = false;
+        button.textContent = oldText;
+    }
+};
     // -------------------------
     // RESET
     // -------------------------
