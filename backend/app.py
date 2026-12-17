@@ -1,7 +1,7 @@
 import os
 from io import BytesIO
 
-from flask import Flask, request, jsonify, send_file
+from flask import Flask, request, jsonify, send_file, send_from_directory
 from flask_cors import CORS
 from rembg import remove, new_session
 from PIL import Image, ImageEnhance, ImageOps
@@ -21,7 +21,7 @@ def get_ai_session():
     global ai_session
 
     if ai_session is None:
-        ai_session = new_session("isnet-general-use")
+        ai_session = new_session("u2netp")
 
     return ai_session
 
@@ -29,10 +29,8 @@ def get_ai_session():
 # Home Route
 @app.get("/")
 def home():
-    return jsonify({
-        "app": "PhotoStudio AI",
-        "status": "running"
-    })
+    project_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    return send_from_directory(project_dir, "index.html")
 
 
 # Health Check
