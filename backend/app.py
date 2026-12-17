@@ -6,6 +6,9 @@ from flask_cors import CORS
 from rembg import remove, new_session
 from PIL import Image, ImageEnhance, ImageOps
 
+# Project folder path
+PROJECT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
 app = Flask(__name__)
 
 # Maximum upload size: 15 MB
@@ -21,7 +24,7 @@ def get_ai_session():
     global ai_session
 
     if ai_session is None:
-        ai_session = new_session("u2netp")
+        ai_session = new_session("isnet-general-use")
 
     return ai_session
 
@@ -29,8 +32,19 @@ def get_ai_session():
 # Home Route
 @app.get("/")
 def home():
-    project_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    return send_from_directory(project_dir, "index.html")
+    return send_from_directory(PROJECT_DIR, "index.html")
+
+
+# CSS File
+@app.get("/style.css")
+def style():
+    return send_from_directory(PROJECT_DIR, "style.css")
+
+
+# JavaScript File
+@app.get("/script.js")
+def javascript():
+    return send_from_directory(PROJECT_DIR, "script.js")
 
 
 # Health Check
@@ -57,7 +71,6 @@ def enhance():
         image = ImageOps.exif_transpose(image)
         image = image.convert("RGB")
 
-        # Improve image quality
         image = ImageOps.autocontrast(image, cutoff=1)
         image = ImageEnhance.Contrast(image).enhance(1.08)
         image = ImageEnhance.Sharpness(image).enhance(1.35)
@@ -105,7 +118,6 @@ def remove_background():
                 "error": "Empty image uploaded"
             }), 400
 
-        # Remove background using local AI model
         result = remove(
             image_bytes,
             session=get_ai_session()

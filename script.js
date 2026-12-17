@@ -1448,9 +1448,7 @@ $("removeBgBtn").onclick = async () => {
 
         button.textContent = "Removing Background...";
 
-        const response = await fetch(
-            "http://10.197.185.212:5000/api/remove-background",
-            {
+        const response = await fetch("/api/remove-background", {
                 method: "POST",
                 body: formData
             }
