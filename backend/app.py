@@ -24,7 +24,7 @@ def get_ai_session():
     global ai_session
 
     if ai_session is None:
-        ai_session = new_session("isnet-general-use")
+        ai_session = new_session("u2netp")
 
     return ai_session
 
