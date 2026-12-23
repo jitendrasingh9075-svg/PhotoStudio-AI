@@ -8,8 +8,15 @@ let zoomLevel = 1;
 
 function updateZoom() {
     const wrap = $("canvasWrap");
-    const availableWidth = wrap.parentElement.clientWidth - 30;
-    const availableHeight = window.innerHeight - 400;
+    const area = $("dropZone");
+
+    if (!canvas.width || !canvas.height) return;
+
+    const availableWidth = area.clientWidth - 40;
+    const availableHeight = Math.min(
+        area.clientHeight - 40,
+        window.innerHeight * 0.55
+    );
 
     const fitScale = Math.min(
         availableWidth / canvas.width,
@@ -19,11 +26,16 @@ function updateZoom() {
 
     const scale = fitScale * zoomLevel;
 
+    const displayWidth = canvas.width * scale;
+    const displayHeight = canvas.height * scale;
+
+    wrap.style.width = `${displayWidth}px`;
+    wrap.style.height = `${displayHeight}px`;
+
+    canvas.style.width = `${displayWidth}px`;
+    canvas.style.height = `${displayHeight}px`;
     canvas.style.maxWidth = "none";
     canvas.style.maxHeight = "none";
-
-    canvas.style.width = `${canvas.width * scale}px`;
-    canvas.style.height = `${canvas.height * scale}px`;
 
     $("zoomValue").textContent =
         `${Math.round(zoomLevel * 100)}%`;
@@ -42,33 +54,12 @@ $("zoomReset").addEventListener("click", () => {
     zoomLevel = 1;
     updateZoom();
 });
-    const state = {
-        image: null,
-        name: "PhotoStudio",
-        width: 0,
-        height: 0,
-        rotation: 0,
-        flipH: false,
-        flipV: false,
-        brightness: 100,
-        contrast: 100,
-        saturation: 100,
-        blur: 0,
-        filter: "none",
-        backgroundColor: null,
-        backgroundImage: null,
-        eraserStrokes: [],
-        history: [],
-        index: -1
-    };
 
-    let toastTimer;
-    let cropping = false;
-    let cropStart = null;
-    let selection = null;
-    let originalPhoto = null;
-    let eraserEnabled = false;
-    let activeEraserStroke = null;
+window.addEventListener("resize", () => {
+    if (canvas.width && canvas.height) {
+        updateZoom();
+    }
+});
 // PHOTO DRAG / MOVE
 let isDragging = false;
 let dragStartX = 0;
