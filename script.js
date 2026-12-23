@@ -945,6 +945,7 @@ if (cancelCropBtn) {
     ctx.drawImage(photoLayer, 0, 0);
 
     $("canvasWrap").hidden = false;
+    updateZoom();
     $("emptyState").hidden = true;
 
     $("imageInfo").textContent =
