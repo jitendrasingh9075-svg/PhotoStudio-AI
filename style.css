@@ -1298,3 +1298,63 @@ input[type="file"] {
 #editorCanvas:active {
     cursor: grabbing;
 }
+
+/* FINAL MOBILE LAYOUT FIX */
+@media screen and (max-width: 650px) {
+
+    body {
+        overflow-x: hidden;
+        overflow-y: auto;
+    }
+
+    main {
+        display: flex !important;
+        flex-direction: column !important;
+        width: 100% !important;
+        height: auto !important;
+        min-height: 0 !important;
+        overflow: visible !important;
+    }
+
+    section {
+        order: 1 !important;
+        width: 100% !important;
+        height: auto !important;
+        min-height: 400px !important;
+        overflow: visible !important;
+    }
+
+    .sidebar-left {
+        order: 2 !important;
+    }
+
+    .sidebar-right {
+        order: 3 !important;
+    }
+
+    .sidebar-left,
+    .sidebar-right {
+        display: block !important;
+        width: 100% !important;
+        height: auto !important;
+        max-height: none !important;
+        overflow: visible !important;
+        padding: 15px !important;
+    }
+
+    #dropZone {
+        width: auto !important;
+        min-height: 350px !important;
+        margin: 10px !important;
+        padding: 10px !important;
+    }
+
+    #canvasWrap {
+        max-width: 100% !important;
+    }
+
+    #editorCanvas {
+        max-width: 100% !important;
+        max-height: 55vh !important;
+    }
+}
