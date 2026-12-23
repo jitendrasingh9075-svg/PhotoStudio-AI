@@ -1299,7 +1299,7 @@ input[type="file"] {
     cursor: grabbing;
 }
 
-/* FINAL MOBILE LAYOUT FIX */
+/* FINAL MOBILE CANVAS FIX */
 @media screen and (max-width: 650px) {
 
     body {
@@ -1312,7 +1312,6 @@ input[type="file"] {
         flex-direction: column !important;
         width: 100% !important;
         height: auto !important;
-        min-height: 0 !important;
         overflow: visible !important;
     }
 
@@ -1322,6 +1321,30 @@ input[type="file"] {
         height: auto !important;
         min-height: 400px !important;
         overflow: visible !important;
+    }
+
+    #dropZone {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        width: auto !important;
+        min-height: 350px !important;
+        margin: 10px !important;
+        padding: 10px !important;
+        overflow: auto !important;
+    }
+
+    #canvasWrap {
+        display: block !important;
+        flex: 0 0 auto !important;
+        max-width: none !important;
+        overflow: hidden !important;
+    }
+
+    #editorCanvas {
+        display: block !important;
+        max-width: none !important;
+        max-height: none !important;
     }
 
     .sidebar-left {
@@ -1334,27 +1357,9 @@ input[type="file"] {
 
     .sidebar-left,
     .sidebar-right {
-        display: block !important;
         width: 100% !important;
         height: auto !important;
         max-height: none !important;
         overflow: visible !important;
-        padding: 15px !important;
-    }
-
-    #dropZone {
-        width: auto !important;
-        min-height: 350px !important;
-        margin: 10px !important;
-        padding: 10px !important;
-    }
-
-    #canvasWrap {
-        max-width: 100% !important;
-    }
-
-    #editorCanvas {
-        max-width: 100% !important;
-        max-height: 55vh !important;
     }
 }

@@ -3,6 +3,39 @@
 
     const canvas = $("editorCanvas");
     const ctx = canvas.getContext("2d");
+    // EDITOR STATE
+const state = {
+    image: null,
+    name: "",
+    width: 0,
+    height: 0,
+
+    rotation: 0,
+    flipH: false,
+    flipV: false,
+
+    brightness: 100,
+    contrast: 100,
+    saturation: 100,
+    blur: 0,
+    filter: "none",
+
+    backgroundColor: null,
+    backgroundImage: null,
+
+    eraserStrokes: [],
+
+    history: [],
+    index: -1
+};
+// ERASER VARIABLES
+let eraserEnabled = false;
+let activeEraserStroke = null;
+
+// CROP VARIABLES
+let cropping = false;
+let cropStart = null;
+let selection = null;
 // ZOOM SETTINGS
 let zoomLevel = 1;
 
@@ -937,6 +970,10 @@ if (cancelCropBtn) {
 
     $("canvasWrap").hidden = false;
     updateZoom();
+    canvas.style.display = "block";
+canvas.style.visibility = "visible";
+$("canvasWrap").style.display = "block";
+$("canvasWrap").style.visibility = "visible";
     $("emptyState").hidden = true;
 
     $("imageInfo").textContent =
