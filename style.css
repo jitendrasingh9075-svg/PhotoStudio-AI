@@ -1008,3 +1008,290 @@ input[type="file"] {
     }
 
 }
+/* =================================
+   PHOTOSTUDIO AI - FINAL CSS FIX
+================================= */
+
+/* MAIN THREE PANEL LAYOUT */
+main {
+    display: grid;
+    grid-template-columns: 270px minmax(0, 1fr) 290px;
+    height: calc(100vh - 110px);
+    min-height: 0;
+    overflow: hidden;
+}
+
+/* SIDEBARS */
+.sidebar-left,
+.sidebar-right {
+    min-width: 0;
+    min-height: 0;
+    height: 100%;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 18px;
+    background: linear-gradient(180deg, #121a27, #0e1521);
+}
+
+.sidebar-left {
+    border-right: 1px solid var(--border);
+}
+
+.sidebar-right {
+    border-left: 1px solid var(--border);
+}
+
+/* CENTER EDITOR */
+section {
+    min-width: 0;
+    min-height: 0;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+/* IMAGE AREA */
+#dropZone {
+    flex: 1;
+    min-height: 0;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: auto;
+}
+
+/* CANVAS WRAPPER */
+#canvasWrap {
+    position: relative;
+    display: inline-block;
+    max-width: 100%;
+    line-height: 0;
+    overflow: hidden;
+}
+
+/* EDITOR CANVAS */
+#editorCanvas {
+    display: block;
+    max-width: 100%;
+    max-height: calc(100vh - 210px);
+    width: auto;
+    height: auto;
+    touch-action: none;
+}
+
+/* CROP BOX */
+#cropBox {
+    position: absolute;
+    display: block;
+    box-sizing: border-box;
+    border: 2px dashed #00e5ff;
+    background: rgba(0, 229, 255, 0.12);
+    pointer-events: none;
+    z-index: 20;
+}
+
+#cropBox[hidden],
+#canvasWrap[hidden],
+#compareLabel[hidden] {
+    display: none !important;
+}
+
+/* CROP MODE */
+#dropZone.crop-active #editorCanvas {
+    cursor: crosshair;
+    touch-action: none;
+}
+
+/* BUTTONS */
+button {
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+/* BACKGROUND STUDIO */
+.background-studio {
+    width: 100%;
+    margin-top: 12px;
+}
+
+/* FILE INPUT */
+input[type="file"] {
+    width: 100%;
+    max-width: 100%;
+}
+
+/* TABLET */
+@media (max-width: 1100px) {
+    main {
+        grid-template-columns: 230px minmax(0, 1fr) 245px;
+    }
+
+    .sidebar-left,
+    .sidebar-right {
+        padding: 12px;
+    }
+}
+
+/* SMALL LAPTOP */
+@media (max-width: 850px) {
+    main {
+        grid-template-columns: 200px minmax(0, 1fr) 220px;
+    }
+
+    .sidebar-left,
+    .sidebar-right {
+        padding: 10px;
+    }
+
+    .toolbar {
+        gap: 5px;
+        padding: 10px;
+    }
+}
+
+/* MOBILE */
+@media (max-width: 650px) {
+    body {
+        overflow-x: hidden;
+        overflow-y: auto;
+    }
+
+    main {
+        display: flex;
+        flex-direction: column;
+        height: auto;
+        min-height: calc(100vh - 60px);
+        overflow: visible;
+    }
+
+    section {
+        order: 1;
+        width: 100%;
+        height: auto;
+        min-height: 420px;
+        overflow: visible;
+    }
+
+    .sidebar-right {
+        order: 2;
+        width: 100%;
+        height: auto;
+        max-height: none;
+        overflow: visible;
+        border-left: none;
+        border-top: 1px solid var(--border);
+    }
+
+    .sidebar-left {
+        order: 3;
+        width: 100%;
+        height: auto;
+        max-height: none;
+        overflow: visible;
+        border-right: none;
+        border-top: 1px solid var(--border);
+    }
+
+    #dropZone {
+        min-height: 320px;
+        margin: 10px;
+        padding: 12px;
+    }
+
+    #editorCanvas {
+        max-height: 55vh;
+    }
+
+    .toolbar {
+        padding: 10px;
+        gap: 6px;
+    }
+
+    .toolbar span {
+        width: 100%;
+    }
+
+    .toolbar button {
+        padding: 9px;
+        font-size: 11px;
+    }
+
+    .sidebar-left,
+    .sidebar-right {
+        padding: 16px;
+    }
+
+    #eraserToggle,
+    #eraserUndo,
+    #eraserSize {
+        display: block;
+        visibility: visible;
+    }
+
+    footer {
+        flex-wrap: wrap;
+        padding: 10px;
+    }
+}
+
+/* SMALL MOBILE */
+@media (max-width: 380px) {
+    header b {
+        font-size: 16px;
+    }
+
+    .grid {
+        gap: 6px;
+    }
+
+    .grid button {
+        font-size: 11px;
+        padding: 9px 5px;
+    }
+
+    #dropZone {
+        min-height: 280px;
+    }
+}
+/* ZOOM CONTROLS */
+
+#zoomControls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin: 12px 0;
+}
+
+#zoomControls button {
+    padding: 7px 14px;
+    cursor: pointer;
+    border: 1px solid #888;
+    border-radius: 6px;
+    background: #222;
+    color: white;
+}
+
+#zoomValue {
+    min-width: 50px;
+    text-align: center;
+    font-weight: bold;
+}
+#canvasWrap {
+    overflow: auto;
+}
+
+#editorCanvas {
+    cursor: grab;
+}
+
+#editorCanvas:active {
+    cursor: grabbing;
+}

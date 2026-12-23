@@ -46,7 +46,6 @@
     <h3>FILTERS</h3>
 
     <div class="grid">
-
         <button data-filter="none">Original</button>
         <button data-filter="grayscale(1)">Grayscale</button>
         <button data-filter="grayscale(1) contrast(1.35)">Black & White</button>
@@ -67,7 +66,6 @@
         <button data-filter="saturate(0.7) brightness(1.15) contrast(0.9)">Pastel</button>
         <button data-filter="hue-rotate(180deg) saturate(1.2)">Ocean</button>
         <button data-filter="sepia(0.25) saturate(1.4) hue-rotate(-10deg)">Autumn</button>
-
     </div>
 
     <h3>RESIZE & CROP</h3>
@@ -145,22 +143,28 @@
             <button id="emptyOpenBtn">Choose photo</button>
         </div>
 
-        <div id="canvasWrap" hidden>
-            <canvas id="editorCanvas"></canvas>
-            <div id="cropBox" hidden></div>
-        </div>
+       <div id="zoomControls">
+    <button id="zoomOut" type="button">−</button>
+    <span id="zoomValue">100%</span>
+    <button id="zoomIn" type="button">+</button>
+    <button id="zoomReset" type="button">Reset Zoom</button>
+</div>
+
+<div id="canvasWrap" hidden>
+    <canvas id="editorCanvas"></canvas>
+    <div id="cropBox" hidden></div>
+</div>
 
         <span id="compareLabel" hidden>Original preview</span>
 
     </div>
 
     <footer>
-        <span>Photos stay in your browser. AI background removal needs the local Python server.</span>
+        <span>Photos are processed in your browser. AI cutout needs an internet connection to load its model.</span>
         <button id="resetBtn" disabled>Reset all</button>
     </footer>
 
 </section>
-
 
 <!-- RIGHT SIDEBAR -->
 <aside class="sidebar-right">
@@ -171,35 +175,73 @@
         ✧ Clean / Enhance
     </button>
 
-    <button id="removeBgBtn" class="wide">
-        ✂ Remove Background (AI)
-    </button>
-<h3>BACKGROUND ERASER</h3>
+    <!-- AI BACKGROUND CHANGER -->
 
-<button id="eraserToggle" class="wide">
-    🖌️ Enable Eraser
+    <h3>AI BACKGROUND CHANGER</h3>
+
+    <button id="removeBgBtn" class="wide accent">
+    ✂ Remove Background (AI)
+</button>
+
+    <p style="font-size:11px;color:#8290a7;">
+        Automatically detects a person. After removal, choose a new background below.
+    </p>
+<!-- AI BACKGROUND BLUR -->
+
+<h3>AI BACKGROUND BLUR</h3>
+
+<button id="backgroundBlurBtn" class="wide accent">
+    ✨ Blur Background
 </button>
 
 <label>
-    Brush Size
-    <output id="eraserSizeVal">25px</output>
+    Blur Intensity
+    <output id="backgroundBlurVal">10px</output>
 </label>
 
 <input
-    id="eraserSize"
+    id="backgroundBlur"
     type="range"
-    min="5"
-    max="100"
-    value="25"
+    min="0"
+    max="30"
+    value="10"
 >
 
-<button id="eraserUndo" class="wide" disabled>
-    ↶ Undo Eraser
+<button id="resetBackgroundBlur" class="wide">
+    Reset Background Blur
 </button>
 
-<p style="font-size:11px;color:#8290a7;">
-    Enable eraser and drag over unwanted background areas.
-</p>
+    <!-- MANUAL ERASER -->
+
+    <h3>BACKGROUND ERASER</h3>
+
+    <button id="eraserToggle" class="wide">
+        🖌️ Enable Eraser
+    </button>
+
+    <label>
+        Brush Size
+        <output id="eraserSizeVal">25px</output>
+    </label>
+
+    <input
+        id="eraserSize"
+        type="range"
+        min="5"
+        max="100"
+        value="25"
+    >
+
+    <button id="eraserUndo" class="wide" disabled>
+        ↶ Undo Eraser
+    </button>
+
+    <p style="font-size:11px;color:#8290a7;">
+        Enable eraser and drag over unwanted background areas.
+    </p>
+
+
+    <!-- BACKGROUND STUDIO -->
 
     <h3>BACKGROUND STUDIO</h3>
 
@@ -232,6 +274,8 @@
 
     </div>
 
+
+    <!-- EXPORT SETTINGS -->
 
     <h3>EXPORT SETTINGS</h3>
 
@@ -275,6 +319,7 @@
 
 <div id="toast"></div>
 
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/selfie_segmentation/selfie_segmentation.js"></script>
 <script src="script.js"></script>
 
 </body>
