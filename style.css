@@ -1285,6 +1285,9 @@ input[type="file"] {
     font-weight: bold;
 }
 #canvasWrap {
+    display: block;
+    width: fit-content;
+    max-width: 100%;
     overflow: auto;
 }
 
